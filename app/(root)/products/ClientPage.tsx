@@ -2,10 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ChevronDown,
+  Globe2,
+  Check,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -100,6 +103,10 @@ const COPY = {
     soldOut: "Sold out",
     viewProduct: "View product",
     other: "Other",
+    language: "Language",
+    closeFilters: "Close filters",
+    collection: "Explore the collection",
+    allCategories: "All outfits",
   },
   fr: {
     eyebrow: "MILOS BG / COLLECTION",
@@ -138,10 +145,14 @@ const COPY = {
     soldOut: "Épuisé",
     viewProduct: "Voir le produit",
     other: "Autres",
+    language: "Langue",
+    closeFilters: "Fermer les filtres",
+    collection: "Explore la collection",
+    allCategories: "Toutes les tenues",
   },
 } satisfies Record<StoreLanguage, Record<string, string>>;
 
-const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL"];
+const SIZE_ORDER = ["M", "L", "S", "XS", "XL", "XXL"];
 
 const normalize = (value?: string | null) =>
   (value ?? "").trim().toUpperCase();
@@ -242,21 +253,31 @@ const ClientPage = ({ products, lang }: Props) => {
   const [availability, setAvailability] = useState<Availability>("all");
   const [priceRange, setPriceRange] = useState<PriceRange>("all");
 
-  useEffect(() => {
-    if (!mobileFiltersOpen) return;
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!mobileFiltersOpen) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    if (desktop.matches) {
+      setMobileFiltersOpen(false);
+      return;
+    }
+    if (!dialog.open) dialog.showModal();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileFiltersOpen(false);
+    const handleResize = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileFiltersOpen(false);
     };
-
-    window.addEventListener("keydown", handleEscape);
-
+    desktop.addEventListener("change", handleResize);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleEscape);
+      desktop.removeEventListener("change", handleResize);
+      if (dialog.open) dialog.close();
     };
   }, [mobileFiltersOpen]);
 
@@ -371,7 +392,7 @@ const ClientPage = ({ products, lang }: Props) => {
 
   const toggleValue = (
     value: string,
-    values: string[],
+    _values: string[],
     setValues: React.Dispatch<React.SetStateAction<string[]>>,
   ) => {
     setValues((current) =>
@@ -390,250 +411,145 @@ const ClientPage = ({ products, lang }: Props) => {
     (availability !== "all" ? 1 : 0) +
     (priceRange !== "all" ? 1 : 0);
 
-  return (
-    <main className="min-h-screen bg-mbg-white text-mbg-black">
-      {/* EDITORIAL HERO */}
-      <section className="border-b border-mbg-black bg-mbg-black text-mbg-white">
-        <div className="grid min-h-[250px] grid-cols-1 gap-10 px-5 py-9 md:px-8 md:py-11 lg:grid-cols-[1.1fr_0.9fr] lg:px-12 lg:py-14">
-          <div className="flex flex-col justify-between gap-10">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-mbg-white/55">
-                {copy.eyebrow}
-              </p>
+  const filterProps = {
+    lang, categories, sizes, selectedCategories, setSelectedCategories,
+    selectedSizes, setSelectedSizes, availability, setAvailability,
+    priceRange, setPriceRange, toggleValue, hasFilters, clearFilters,
+  };
 
-              <h1 className="mt-4 max-w-[800px] text-[clamp(2.1rem,5vw,4.8rem)] font-black uppercase leading-[0.88] tracking-[-0.055em]">
+  return (
+    <main className="min-w-0 bg-mbg-white text-mbg-black">
+      {/* EDITORIAL HERO */}
+      <section aria-labelledby="outfits-title" className="relative isolate overflow-hidden bg-mbg-black text-mbg-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_100%_0%,#404040_0%,#000000_65%)] opacity-80" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-0 -z-10 h-72 w-72 rounded-full border border-white/10 md:h-96 md:w-96" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-12 top-8 -z-10 h-56 w-56 rounded-full border border-white/10 md:h-80 md:w-80" />
+        <div className="px-4 pb-6 pt-4 sm:px-7 sm:pb-9 sm:pt-6 lg:px-10 lg:pb-11">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-mbg-white/80 sm:text-xs">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-mbg-green" />
+              {copy.eyebrow}
+            </p>
+            <LanguageSwitch lang={lang} />
+          </div>
+          <div className="mt-6 grid items-end gap-4 text-center sm:mt-8 lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)] lg:gap-8 lg:text-left">
+            <div className="min-w-0">
+              <h1 id="outfits-title" className="break-words text-[clamp(2rem,7.2vw,4.5rem)] font-black uppercase leading-[0.94] tracking-[-0.045em] lg:text-[clamp(2.5rem,4vw,4.5rem)]">
                 {copy.pageTitle}
               </h1>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-mbg-white/80 lg:justify-start">
+                <span aria-hidden="true" className="h-0.5 w-7 bg-mbg-green" />
+                {copy.mantra}
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-mbg-white/65">
-              <span className="text-mbg-green">01</span>
-              <span>{copy.mantra}</span>
-              <span className="h-px w-8 bg-mbg-white/30" />
-              <span>
-                {products.length} {products.length === 1 ? copy.productSingular : copy.productPlural}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between gap-8 lg:border-l lg:border-mbg-white/15 lg:pl-10">
-            <p className="max-w-xl text-base font-medium leading-7 text-mbg-white/75 md:text-lg md:leading-8">
+            <p className="mx-auto max-w-[42ch] text-sm font-medium leading-relaxed text-mbg-white/80 sm:text-base lg:mx-0 lg:border-l lg:border-white/20 lg:pl-6">
               {copy.intro}
             </p>
-
-            <div className="flex items-center justify-between gap-6 border-t border-mbg-white/15 pt-5">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-mbg-white/45">
-                {String(filteredProducts.length).padStart(2, "0")} / {String(products.length).padStart(2, "0")}
-              </span>
-
-              <LanguageSwitch lang={lang} inverted />
-            </div>
+          </div>
+          <div aria-hidden="true" className="mt-6 flex h-0.5 gap-1 sm:mt-8">
+            {['bg-mbg-green', 'bg-white/20', 'bg-white/20', 'bg-white/20', 'bg-white/20'].map((color, i) => <span key={i} className={`flex-1 ${color}`} />)}
           </div>
         </div>
       </section>
 
-      {/* CONTROLS */}
-      <section className="border-b border-mbg-black/10 bg-mbg-white">
-        <div className="flex flex-col gap-4 px-5 py-4 md:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mbg-darkgrey">
-              <span className="text-mbg-black">{filteredProducts.length}</span>{" "}
-              {resultLabel}
-            </p>
-
-            <div className="lg:hidden">
-              <LanguageSwitch lang={lang} />
-            </div>
+      {/* QUICK CATEGORY NAVIGATION */}
+      {categories.length > 0 && (
+        <nav aria-label={copy.categories} className="border-b border-black/10 px-4 sm:px-7 lg:px-10">
+          <div className="flex gap-2 overflow-x-auto py-3 [scrollbar-width:thin]">
+            <button type="button" aria-pressed={!selectedCategories.length} onClick={() => setSelectedCategories([])} className={`min-h-11 shrink-0 rounded-sm border px-3 text-xs font-semibold uppercase tracking-wide focus-visible:[outline:2px_solid_#00821A] focus-visible:outline-offset-[-3px] ${!selectedCategories.length ? 'border-black bg-black text-white' : 'border-black/15 bg-white text-black hover:border-black'}`}>
+              {copy.allCategories}
+            </button>
+            {categories.map((category) => {
+              const active = selectedCategories.includes(category.key);
+              return <button key={category.key} type="button" aria-pressed={active} onClick={() => toggleValue(category.key, selectedCategories, setSelectedCategories)} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-sm border px-3 text-xs font-semibold uppercase tracking-wide focus-visible:[outline:2px_solid_#00821A] focus-visible:outline-offset-[-3px] ${active ? 'border-mbg-green bg-mbg-green text-white' : 'border-black/15 bg-white text-black hover:border-black'}`}>
+                {category.label}<span className="text-[11px] tabular-nums opacity-80">{category.count}</span>
+              </button>;
+            })}
           </div>
+        </nav>
+      )}
 
-          <div className="grid grid-cols-2 gap-2 lg:flex lg:items-center lg:gap-3">
-            <button
-              type="button"
-              onClick={() => setShowFilters((current) => !current)}
-              className="hidden min-h-11 items-center justify-center gap-2 border border-mbg-black px-4 text-xs font-semibold uppercase tracking-[0.1em] transition-colors hover:bg-mbg-black hover:text-mbg-white lg:flex"
-            >
-              <SlidersHorizontal size={15} strokeWidth={1.8} />
-              {showFilters ? copy.hideFilters : copy.showFilters}
-              {activeFilterCount > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center bg-mbg-green px-1 text-[10px] text-mbg-white">
-                  {activeFilterCount}
-                </span>
-              )}
+      {/* CATALOGUE CONTROLS */}
+      <section aria-label={copy.filters} className="border-b border-black/10 bg-white">
+        <div className="flex flex-col gap-3 px-4 py-4 sm:px-7 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <p aria-live="polite" aria-atomic="true" className="text-sm font-semibold text-mbg-darkgrey">
+              <span className="text-lg font-bold tabular-nums text-black">{filteredProducts.length}</span> {resultLabel}
+              {hasFilters && <span className="ml-1 text-xs font-normal">/ {products.length}</span>}
+            </p>
+            {hasFilters && <button type="button" onClick={clearFilters} className="min-h-11 text-xs font-semibold text-mbg-green underline underline-offset-4 lg:hidden">{copy.clearFilters}</button>}
+          </div>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.618fr)] gap-2 sm:gap-3 lg:flex lg:items-center">
+            <button type="button" aria-expanded={showFilters} aria-controls={showFilters ? 'desktop-outfit-filters' : undefined} onClick={() => setShowFilters(v => !v)} className="hidden min-h-12 items-center justify-center gap-2 rounded-sm border border-black bg-black px-4 text-xs font-semibold uppercase text-white transition-colors hover:bg-mbg-darkgrey focus-visible:[outline:2px_solid_#00821A] focus-visible:outline-offset-2 lg:flex">
+              <SlidersHorizontal size={17} aria-hidden="true" />{showFilters ? copy.hideFilters : copy.showFilters}
+              {activeFilterCount > 0 && <span className="rounded-sm bg-mbg-green px-1.5 py-0.5 tabular-nums">{activeFilterCount}</span>}
             </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="flex min-h-11 items-center justify-center gap-2 border border-mbg-black px-4 text-xs font-semibold uppercase tracking-[0.1em] lg:hidden"
-            >
-              <SlidersHorizontal size={15} strokeWidth={1.8} />
-              {copy.filters}
-              {activeFilterCount > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center bg-mbg-green px-1 text-[10px] text-mbg-white">
-                  {activeFilterCount}
-                </span>
-              )}
+            <button type="button" aria-haspopup="dialog" aria-expanded={mobileFiltersOpen} aria-controls="mobile-outfit-filters" onClick={() => setMobileFiltersOpen(true)} className="flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-sm border border-black bg-black px-2 text-xs font-semibold uppercase text-white focus-visible:[outline:2px_solid_#00821A] focus-visible:outline-offset-2 lg:hidden">
+              <SlidersHorizontal size={16} className="shrink-0" aria-hidden="true" />{copy.filters}
+              {activeFilterCount > 0 && <span className="rounded-sm bg-mbg-green px-1 tabular-nums">{activeFilterCount}</span>}
             </button>
-
-            <div className="relative">
-              <select
-                aria-label={copy.sortBy}
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortValue)}
-                className="min-h-11 w-full cursor-pointer appearance-none border border-mbg-black bg-mbg-white py-2 pl-4 pr-10 text-xs font-semibold uppercase tracking-[0.08em] outline-none transition-colors hover:bg-mbg-black hover:text-mbg-white lg:min-w-[190px]"
-              >
+            <div className="relative min-w-0">
+              <select aria-label={copy.sortBy} value={sort} onChange={(event) => setSort(event.target.value as SortValue)} className="min-h-12 w-full cursor-pointer appearance-none rounded-sm border border-black/25 bg-white py-2 pl-3 pr-8 text-base font-semibold text-black focus:border-mbg-green focus:[outline:1px_solid_#00821A] sm:text-sm lg:min-w-[180px]">
                 <option value="featured">{copy.featured}</option>
                 <option value="newest">{copy.newest}</option>
                 <option value="price-asc">{copy.priceLowHigh}</option>
                 <option value="price-desc">{copy.priceHighLow}</option>
                 <option value="name-asc">{copy.nameAZ}</option>
               </select>
-              <ChevronDown
-                size={15}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-              />
-            </div>
-
-            <div className="hidden lg:block">
-              <LanguageSwitch lang={lang} />
+              <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
             </div>
           </div>
         </div>
-
-        {hasFilters && (
-          <ActiveFilters
-            lang={lang}
-            categories={categories}
-            selectedCategories={selectedCategories}
-            setSelectedCategories={setSelectedCategories}
-            selectedSizes={selectedSizes}
-            setSelectedSizes={setSelectedSizes}
-            availability={availability}
-            setAvailability={setAvailability}
-            priceRange={priceRange}
-            setPriceRange={setPriceRange}
-            clearFilters={clearFilters}
-          />
-        )}
+        {hasFilters && <ActiveFilters {...filterProps} />}
       </section>
 
       {/* CATALOGUE */}
-      <section className="px-5 pb-24 pt-6 md:px-8 md:pt-8 lg:px-12 lg:pb-32">
-        <div className="flex items-start gap-8 xl:gap-12">
+      <section aria-label={copy.collection} className="px-4 pb-16 pt-5 sm:px-7 sm:pt-7 lg:px-10 lg:pb-24">
+        <div className="flex items-start gap-6 xl:gap-8">
           {showFilters && (
-            <aside className="sticky top-5 hidden w-[220px] flex-none lg:block xl:w-[250px]">
-              <div className="border-y border-mbg-black/10 py-1">
-                <Filters
-                  lang={lang}
-                  categories={categories}
-                  sizes={sizes}
-                  selectedCategories={selectedCategories}
-                  setSelectedCategories={setSelectedCategories}
-                  selectedSizes={selectedSizes}
-                  setSelectedSizes={setSelectedSizes}
-                  availability={availability}
-                  setAvailability={setAvailability}
-                  priceRange={priceRange}
-                  setPriceRange={setPriceRange}
-                  toggleValue={toggleValue}
-                  hasFilters={hasFilters}
-                  clearFilters={clearFilters}
-                />
+            <aside id="desktop-outfit-filters" aria-label={copy.filters} className="hidden w-[22%] min-w-[180px] max-w-[250px] shrink-0 lg:block">
+              <div className="border border-black/10 p-4">
+                <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-3">
+                  <h2 className="text-sm font-bold uppercase tracking-wide">{copy.filters}</h2>
+                  <SlidersHorizontal size={17} aria-hidden="true" />
+                </div>
+                <Filters {...filterProps} />
               </div>
             </aside>
           )}
-
           <div className="min-w-0 flex-1">
             {filteredProducts.length > 0 ? (
-              <div
-                className={`grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-5 md:gap-y-14 ${
-                  showFilters
-                    ? "md:grid-cols-2 xl:grid-cols-3"
-                    : "md:grid-cols-3 xl:grid-cols-4"
-                }`}
-              >
-                {filteredProducts.map((product, index) => (
-                  <ProductCard
-                    key={product._id}
-                    product={product}
-                    lang={lang}
-                    index={index}
-                  />
-                ))}
+              <div className={filteredProducts.length === 1
+                ? 'mx-auto grid w-full max-w-[420px] grid-cols-1'
+                : 'grid grid-cols-1 gap-x-3 gap-y-6 min-[360px]:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(min(100%,190px),1fr))]'}>
+                {filteredProducts.map((product, index) => <ProductCard key={product._id} product={product} lang={lang} index={index} single={filteredProducts.length === 1} />)}
               </div>
-            ) : (
-              <EmptyState lang={lang} onClear={clearFilters} hasFilters={hasFilters} />
-            )}
+            ) : <EmptyState lang={lang} onClear={clearFilters} hasFilters={hasFilters} />}
           </div>
         </div>
       </section>
 
-      {/* MOBILE FILTER DRAWER */}
-      {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-[100] lg:hidden">
-          <button
-            type="button"
-            aria-label="Close filters"
-            onClick={() => setMobileFiltersOpen(false)}
-            className="absolute inset-0 bg-mbg-black/55 backdrop-blur-[2px]"
-          />
-
-          <div className="absolute bottom-0 right-0 top-0 flex w-[92%] max-w-[430px] flex-col bg-mbg-white shadow-[-24px_0_60px_rgba(0,0,0,0.18)]">
-            <div className="flex items-start justify-between border-b border-mbg-black/10 px-6 py-6">
+      {/* MOBILE FILTERS — native modal / keyboard focus management */}
+      <dialog ref={dialogRef} id="mobile-outfit-filters" aria-labelledby="mobile-filter-title" onCancel={(event) => { event.preventDefault(); setMobileFiltersOpen(false); }} onClick={(event) => { if (event.target === event.currentTarget) { const rect = event.currentTarget.getBoundingClientRect(); if (event.clientY < rect.top || event.clientY > rect.bottom || event.clientX < rect.left || event.clientX > rect.right) setMobileFiltersOpen(false); } }} className="fixed inset-x-0 bottom-0 top-auto m-0 mx-auto max-h-[85dvh] w-full max-w-[560px] overflow-hidden rounded-t-sm border-0 bg-white p-0 text-black shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+        <div className="flex max-h-[85dvh] min-h-0 flex-col">
+          <div className="shrink-0 border-b border-black/10 px-5 pb-3 pt-2">
+            <div aria-hidden="true" className="mx-auto mb-2 h-1 w-9 rounded-sm bg-black/20" />
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-mbg-green">
-                  {copy.mantra}
-                </p>
-                <p className="mt-1 text-2xl font-bold uppercase tracking-[-0.03em]">
-                  {copy.filters}
-                </p>
-                <p className="mt-1 text-sm text-mbg-darkgrey">
-                  {filteredProducts.length} {copy.results}
-                </p>
+                <h2 id="mobile-filter-title" className="text-xl font-bold uppercase tracking-tight">{copy.filters}</h2>
+                <p className="text-sm text-mbg-darkgrey">{filteredProducts.length} {resultLabel}</p>
               </div>
-
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setMobileFiltersOpen(false)}
-                className="flex h-11 w-11 items-center justify-center border border-mbg-black bg-mbg-black text-mbg-white"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-6 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <Filters
-                lang={lang}
-                categories={categories}
-                sizes={sizes}
-                selectedCategories={selectedCategories}
-                setSelectedCategories={setSelectedCategories}
-                selectedSizes={selectedSizes}
-                setSelectedSizes={setSelectedSizes}
-                availability={availability}
-                setAvailability={setAvailability}
-                priceRange={priceRange}
-                setPriceRange={setPriceRange}
-                toggleValue={toggleValue}
-                hasFilters={hasFilters}
-                clearFilters={clearFilters}
-              />
-            </div>
-
-            <div className="border-t border-mbg-black/10 bg-mbg-white p-5">
-              <button
-                type="button"
-                onClick={() => setMobileFiltersOpen(false)}
-                className="flex w-full items-center justify-between bg-mbg-black px-5 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-mbg-white transition-colors active:bg-mbg-green"
-              >
-                <span>{copy.showProducts}</span>
-                <span>{String(filteredProducts.length).padStart(2, "0")}</span>
-              </button>
+              <button type="button" aria-label={copy.closeFilters} onClick={() => setMobileFiltersOpen(false)} className="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-black text-white focus-visible:[outline:2px_solid_#00821A] focus-visible:outline-offset-2"><X size={20} aria-hidden="true" /></button>
             </div>
           </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5"><Filters {...filterProps} /></div>
+          <div className="shrink-0 border-t border-black/10 bg-white px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <button type="button" onClick={() => setMobileFiltersOpen(false)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-sm bg-black px-4 text-sm font-semibold uppercase text-white transition-colors active:bg-mbg-green focus-visible:[outline:2px_solid_#00821A] focus-visible:outline-offset-2">
+              <span>{copy.showProducts} ({filteredProducts.length})</span><ArrowUpRight size={19} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      )}
+      </dialog>
     </main>
   );
 };
@@ -654,7 +570,7 @@ type FiltersProps = {
   setPriceRange: React.Dispatch<React.SetStateAction<PriceRange>>;
   toggleValue: (
     value: string,
-    values: string[],
+    _values: string[],
     setValues: React.Dispatch<React.SetStateAction<string[]>>,
   ) => void;
   hasFilters: boolean;
@@ -699,7 +615,7 @@ const Filters = ({
                       setSelectedCategories,
                     )
                   }
-                  className={`group flex w-full items-center justify-between py-2.5 text-left text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors ${
+                  className={`group flex min-h-11 w-full items-center justify-between gap-2 rounded-sm px-1 py-2 text-left text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors focus-visible:[outline:2px_solid_#00821A] ${
                     active ? "text-mbg-green" : "text-mbg-black hover:text-mbg-green"
                   }`}
                 >
@@ -762,7 +678,7 @@ const Filters = ({
 
       {!!sizes.length && (
         <FilterAccordion label={copy.size}>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {sizes.map((size) => {
               const active = selectedSizes.includes(size);
 
@@ -774,7 +690,7 @@ const Filters = ({
                   onClick={() =>
                     toggleValue(size, selectedSizes, setSelectedSizes)
                   }
-                  className={`min-h-[44px] border px-2 text-xs font-semibold uppercase tracking-[0.08em] transition-colors ${
+                  className={`min-h-[44px] break-words rounded-sm border px-2 text-xs font-semibold uppercase tracking-[0.08em] transition-colors focus-visible:[outline:2px_solid_#00821A] ${
                     active
                       ? "border-mbg-black bg-mbg-black text-mbg-white"
                       : "border-mbg-black/15 bg-mbg-white text-mbg-black hover:border-mbg-black hover:bg-mbg-black/[0.03]"
@@ -819,7 +735,7 @@ const FilterAccordion = ({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="flex w-full items-center justify-between py-5 text-left text-[11px] font-bold uppercase tracking-[0.16em]"
+        className="flex min-h-12 w-full items-center justify-between gap-2 py-3 text-left text-xs font-bold uppercase tracking-wide focus-visible:[outline:2px_solid_#00821A]"
       >
         {label}
         <ChevronDown
@@ -830,7 +746,7 @@ const FilterAccordion = ({
         />
       </button>
 
-      {open && <div className="space-y-2 pb-6">{children}</div>}
+      {open && <div className="space-y-1 pb-4">{children}</div>}
     </div>
   );
 };
@@ -848,7 +764,7 @@ const RadioOption = ({
     type="button"
     aria-pressed={active}
     onClick={onClick}
-    className="group flex w-full items-center justify-between py-2 text-left text-sm font-medium"
+    className="group flex min-h-11 w-full items-center justify-between rounded-sm py-2 text-left text-sm font-medium focus-visible:[outline:2px_solid_#00821A]"
   >
     <span className="flex items-center gap-3">
       <span
@@ -865,58 +781,31 @@ const RadioOption = ({
   </button>
 );
 
-const LanguageSwitch = ({
-  lang,
-  inverted = false,
-}: {
-  lang: StoreLanguage;
-  inverted?: boolean;
-}) => (
-  <div
-    className={`flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] ${
-      inverted ? "text-mbg-white/45" : "text-mbg-darkgrey"
-    }`}
-  >
-    <Link
-      href="/products?lang=en"
-      aria-current={lang === "en" ? "page" : undefined}
-      className={
-        lang === "en"
-          ? inverted
-            ? "text-mbg-white"
-            : "text-mbg-black"
-          : "transition-opacity hover:opacity-60"
-      }
-    >
-      EN
-    </Link>
-    <span className={inverted ? "text-mbg-white/20" : "text-mbg-black/20"}>
-      /
-    </span>
-    <Link
-      href="/products?lang=fr"
-      aria-current={lang === "fr" ? "page" : undefined}
-      className={
-        lang === "fr"
-          ? inverted
-            ? "text-mbg-white"
-            : "text-mbg-black"
-          : "transition-opacity hover:opacity-60"
-      }
-    >
-      FR
-    </Link>
-  </div>
-);
+const LanguageSwitch = ({ lang }: { lang: StoreLanguage }) => {
+  const searchParams = useSearchParams();
+  const copy = COPY[lang];
+  const languageUrl = (target: StoreLanguage) => {
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.set("lang", target);
+    return `/products?${params.toString()}`;
+  };
+  return (
+    <nav aria-label={copy.language} className="flex shrink-0 items-center gap-2">
+      <Globe2 size={19} aria-hidden="true" className="text-white/80" />
+      <span className="hidden text-xs font-medium text-white/80 sm:inline">{copy.language}</span>
+      <div className="flex gap-1 rounded-sm border border-white/30 bg-black/50 p-1">
+        {(["en", "fr"] as const).map((target) => (
+          <Link key={target} href={languageUrl(target)} scroll={false} lang={target} hrefLang={target} aria-label={target === 'en' ? 'English' : 'Français'} aria-current={lang === target ? 'page' : undefined} className={`flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-sm px-2.5 text-sm font-bold uppercase transition-colors focus-visible:[outline:2px_solid_#FFFFFF] focus-visible:outline-offset-2 sm:min-w-[58px] ${lang === target ? 'bg-mbg-green text-white shadow-[0_0_14px_rgba(0,130,26,0.25)]' : 'text-white hover:bg-white/15'}`}>
+            {lang === target && <Check size={13} aria-hidden="true" />}{target}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+};
 
-const ProductCard = ({
-  product,
-  lang,
-  index,
-}: {
-  product: MBGProduct;
-  lang: StoreLanguage;
-  index: number;
+const ProductCard = ({ product, lang, index, single }: {
+  product: MBGProduct; lang: StoreLanguage; index: number; single: boolean;
 }) => {
   const copy = COPY[lang];
   const image = getMainImage(product);
@@ -928,62 +817,26 @@ const ProductCard = ({
 
   return (
     <article className="group min-w-0">
-      <Link href={getProductUrl(product, lang)} className="block outline-none">
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F2F2F0]">
-          <Image
-            src={image}
-            alt={title}
-            fill
-            sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-          />
-
-          <div className="absolute left-0 top-0 flex items-center">
-            <span className="bg-mbg-black px-2.5 py-2 text-[9px] font-bold uppercase tracking-[0.16em] text-mbg-white md:px-3">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <span className="bg-mbg-white/95 px-2.5 py-2 text-[9px] font-bold uppercase tracking-[0.14em] text-mbg-black backdrop-blur-sm md:px-3">
-              {category}
-            </span>
+      <Link href={getProductUrl(product, lang)} aria-label={`${copy.viewProduct}: ${title}, ${formatPrice(price, lang)}`} className="block h-full overflow-hidden rounded-sm border border-black/10 bg-white transition-colors hover:border-black/40 focus-visible:[outline:2px_solid_#00821A] focus-visible:outline-offset-4">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-mbg-black">
+          <Image src={image} alt={title} fill sizes={single ? '(max-width: 480px) 100vw, 420px' : '(max-width: 359px) 100vw, (max-width: 1023px) 50vw, 33vw'} className="object-cover object-center motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.035]" />
+          <div className="absolute inset-x-2 top-2 flex flex-wrap items-start gap-1 sm:inset-x-3 sm:top-3">
+            <span className="rounded-sm bg-black px-2 py-1.5 text-[10px] font-semibold tabular-nums text-white">{String(index + 1).padStart(2, '0')}</span>
+            <span className="max-w-full break-words rounded-sm bg-white px-2 py-1.5 text-[10px] font-semibold uppercase text-black">{category}</span>
           </div>
-
-          {stock === 0 && (
-            <div className="absolute right-0 top-0 bg-mbg-green px-3 py-2 text-[9px] font-bold uppercase tracking-[0.14em] text-mbg-white">
-              {copy.soldOut}
-            </div>
-          )}
-
-          <div className="absolute inset-x-0 bottom-0 translate-y-full bg-mbg-black px-4 py-3 text-mbg-white transition-transform duration-300 group-hover:translate-y-0 max-md:hidden">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em]">
-                {copy.viewProduct}
-              </span>
-              <ArrowUpRight size={15} />
-            </div>
-          </div>
+          {stock !== null && stock <= 0 && <span className="absolute bottom-2 left-2 rounded-sm bg-black px-2 py-1.5 text-[10px] font-semibold uppercase text-white sm:bottom-3 sm:left-3">{copy.soldOut}</span>}
         </div>
-
-        <div className="border-b border-mbg-black/10 pb-5 pt-3.5 md:pt-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="truncate text-[13px] font-bold uppercase tracking-[0.04em] text-mbg-black md:text-[15px]">
-                {title}
-              </h2>
-              <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-mbg-darkgrey">
-                {copy.mantra}
-              </p>
+        <div className={`p-3 ${single ? 'sm:p-5' : 'sm:p-4'}`}>
+          <p className="text-[10px] font-medium uppercase tracking-wide text-mbg-darkgrey">{copy.mantra}</p>
+          <div className={`mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 ${single ? 'sm:mt-2' : ''}`}>
+            <h2 className={`min-w-0 break-words text-sm font-bold uppercase leading-tight ${single ? 'sm:text-xl' : 'sm:text-base'}`}>{title}</h2>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <p className={`font-bold tabular-nums ${single ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'} ${originalPrice !== null ? 'text-mbg-green' : 'text-black'}`}>{formatPrice(price, lang)}</p>
+              {originalPrice !== null && <p className="text-xs tabular-nums text-mbg-darkgrey line-through">{formatPrice(originalPrice, lang)}</p>}
             </div>
-
-            <div className="shrink-0 text-right">
-              <p className="text-[12px] font-bold text-mbg-black md:text-sm">
-                {formatPrice(price, lang)}
-              </p>
-              {originalPrice !== null && (
-                <p className="mt-0.5 text-[10px] text-mbg-darkgrey line-through">
-                  {formatPrice(originalPrice, lang)}
-                </p>
-              )}
-            </div>
+          </div>
+          <div className={`mt-3 flex min-h-11 items-center justify-between gap-2 border-t border-black/10 pt-2 text-xs font-semibold uppercase transition-colors group-hover:text-mbg-green ${single ? 'sm:mt-4' : ''}`}>
+            <span className="min-w-0">{copy.viewProduct}</span><ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-mbg-green" />
           </div>
         </div>
       </Link>
@@ -1034,8 +887,8 @@ const ActiveFilters = ({
           : "";
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-mbg-black/10 px-5 py-3 md:px-8 lg:px-12">
-      <span className="mr-1 text-[9px] font-bold uppercase tracking-[0.18em] text-mbg-darkgrey">
+    <div className="flex flex-wrap items-center gap-2 border-t border-mbg-black/10 px-4 py-2 sm:px-7 lg:px-10">
+      <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-mbg-darkgrey">
         {copy.activeFilters}
       </span>
 
@@ -1063,7 +916,7 @@ const ActiveFilters = ({
       <button
         type="button"
         onClick={clearFilters}
-        className="ml-auto text-[9px] font-bold uppercase tracking-[0.14em] text-mbg-green underline decoration-mbg-green/35 underline-offset-4"
+        className="ml-auto min-h-11 text-xs font-semibold uppercase tracking-wide text-mbg-green underline decoration-mbg-green/35 underline-offset-4"
       >
         {copy.clearFilters}
       </button>
@@ -1081,7 +934,7 @@ const FilterChip = ({
   <button
     type="button"
     onClick={onRemove}
-    className="flex items-center gap-2 border border-mbg-black/15 bg-mbg-white px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] transition-colors hover:border-mbg-black"
+    className="flex min-h-11 items-center gap-2 rounded-sm border border-mbg-black/15 bg-mbg-white px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors hover:border-mbg-black"
   >
     {label}
     <X size={11} />
@@ -1100,7 +953,7 @@ const EmptyState = ({
   const copy = COPY[lang];
 
   return (
-    <div className="flex min-h-[440px] flex-col items-start justify-center border-y border-mbg-black/10 px-1 py-16 md:px-10">
+    <div className="flex min-h-[260px] flex-col items-start justify-center border-y border-mbg-black/10 px-1 py-16 md:px-10">
       <span className="mb-6 h-1.5 w-12 bg-mbg-green" />
       <p className="text-[clamp(2rem,5vw,4.5rem)] font-black uppercase leading-[0.9] tracking-[-0.045em]">
         {copy.noProducts}
