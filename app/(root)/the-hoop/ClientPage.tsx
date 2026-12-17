@@ -87,6 +87,29 @@ const FIELDS = [
 const panel = "min-w-0 rounded-sm border border-black/10 bg-white p-4 sm:p-6";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00821A]";
 
+// Seamless basketball-net watermark: curved cords and small knots.
+// The SVG is embedded, so no additional asset or network request is needed.
+const basketballNetBackground = (color: string, opacity: number) => {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="112" height="144" viewBox="0 0 112 144">
+      <g fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 0 C13 23 43 49 56 72 S99 121 112 144" />
+        <path d="M112 0 C99 23 69 49 56 72 S13 121 0 144" />
+        <path d="M53.5 69.5 Q56 67 58.5 69.5 Q61 72 58.5 74.5 Q56 77 53.5 74.5 Q51 72 53.5 69.5Z" />
+        <circle cx="0" cy="0" r="3" />
+        <circle cx="112" cy="0" r="3" />
+        <circle cx="0" cy="144" r="3" />
+        <circle cx="112" cy="144" r="3" />
+      </g>
+    </svg>
+  `;
+
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+
+const hoopNetLight = basketballNetBackground("#404040", 0.15);
+const hoopNetDark = basketballNetBackground("#FFFFFF", 0.11);
+
 const CartContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -544,9 +567,26 @@ const CartContent = () => {
   );
 
   return (
-    <main lang={language} className="min-h-screen bg-[#BFBFBF]/10 text-black">
+    <main
+      lang={language}
+      className="min-h-screen bg-[#BFBFBF]/10 text-black"
+      style={{
+        backgroundImage: hoopNetLight,
+        backgroundSize: "clamp(84px, 10vw, 128px) auto",
+        backgroundPosition: "center top",
+        backgroundRepeat: "repeat",
+      }}
+    >
       <Container className="min-w-0 pb-12 pt-5 sm:pt-8 lg:pb-20">
-        <header className="overflow-hidden rounded-sm bg-black text-white">
+        <header
+          className="overflow-hidden rounded-sm bg-black text-white"
+          style={{
+            backgroundImage: hoopNetDark,
+            backgroundSize: "clamp(84px, 10vw, 128px) auto",
+            backgroundPosition: "center top",
+            backgroundRepeat: "repeat",
+          }}
+        >
           <div className="relative isolate px-4 py-5 sm:px-8 sm:py-8 lg:px-10">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#00821A45,transparent_60%)]" />
             <div className="flex flex-wrap items-center justify-between gap-3">
