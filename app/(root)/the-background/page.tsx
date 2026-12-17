@@ -319,7 +319,7 @@ const AboutUs = async ({ searchParams }: PageProps) => {
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.23em] text-mbg-green">
                 {t("An invitation to go beyond yourself")}
               </p>
-              <h1 className="max-w-4xl text-[clamp(2.8rem,8.7vw,7.5rem)] text-mbg-green/30 font-black uppercase leading-[0.9] tracking-normal text-shadow-2xs text-shadow-mbg-green/50">
+              <h1 className="max-w-4xl text-[clamp(2.8rem,8.7vw,7.5rem)] text-mbg-green/20 font-black uppercase leading-[0.9] tracking-normal text-shadow-2xs text-shadow-mbg-green/50">
                 {t("THE JOURNEY")}
                 <span className="mt-2 block text-mbg-green">{t("IS THE TEST.")}</span>
               </h1>
