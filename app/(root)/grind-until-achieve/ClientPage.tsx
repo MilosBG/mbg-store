@@ -358,7 +358,7 @@ const ContentEN: React.FC<{
         <p className="max-w-2xl leading-6">
           <strong>GRIND UNTIL ACHIEVE</strong> is the direction behind Milos BG.
           It is a way of understanding progression: start, endure, repeat,
-          focus, achieve — then begin again.
+          focus, achieve then begin again.
         </p>
 
         <div
@@ -665,7 +665,7 @@ const ContentFR: React.FC<{
         <p className="max-w-2xl leading-6">
           <strong>GRIND UNTIL ACHIEVE</strong> représente la direction de Milos
           BG. C&apos;est une manière de comprendre la progression : commencer,
-          résister, répéter, se concentrer, accomplir — puis recommencer.
+          résister, répéter, se concentrer, accomplir puis recommencer.
         </p>
 
         <div
