@@ -47,7 +47,7 @@ const FR: Record<string, string> = {
   "THE JOURNEY": "LE CHEMIN",
   "IS THE TEST.": "EST L’ÉPREUVE.",
   "Not every journey leads through mountains or across oceans. Some begin with a choice to keep going when the path becomes difficult.": "Tous les voyages ne traversent pas des montagnes ou des océans. Certains commencent par le choix de continuer lorsque le chemin devient difficile.",
-  "This is the world of Milos BG. Five chapters, countless unseen hours, and one mentality": "C’est l’univers de Milos BG. Cinq chapitres, d’innombrables heures dans l’ombre et un seul état d’esprit",
+  "This is the world of Milos BG. Five chapters, countless unseen hours, and one mentality": "C’est l’univers de Milos BG. Cinq chapitres, d’innombrables heures dans l’ombre et une seule mentalité",
   "Enter the journey": "Entame le voyage",
   "Watch the story ↗": "Découvre l’histoire ↗",
   "Five Chapters": "Cinq chapitres",
@@ -102,7 +102,7 @@ const FR: Record<string, string> = {
   "Five chapters. One journey.": "Cinq chapitres. Un voyage.",
   "Discover the outfits": "Découvre les tenues",
   "Contact Milos BG": "Contacte Milos BG",
-  "Enjoy the Grind. ✿": "Apprécie le chemin. ✿",
+  "Enjoy the Grind. ✿": "Bienvenue dans le GRIND. ✿",
   "Last update: 21/11/2026": "Dernière mise à jour : 21/11/2026",
   "Milos BG — All rights reserved": "Milos BG — Tous droits réservés",
   "Breadcrumb": "Fil d’Ariane",
@@ -319,7 +319,7 @@ const AboutUs = async ({ searchParams }: PageProps) => {
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.23em] text-mbg-green">
                 {t("An invitation to go beyond yourself")}
               </p>
-              <h1 className="max-w-4xl text-[clamp(2.8rem,8.7vw,7.5rem)] text-mbg-green/50 font-black uppercase leading-[0.9] tracking-normal text-shadow-2xs text-shadow-mbg-green/50">
+              <h1 className="max-w-4xl text-[clamp(2.8rem,8.7vw,7.5rem)] text-mbg-green/46 font-black uppercase leading-[0.9] tracking-normal text-shadow-2xs text-shadow-mbg-green">
                 {t("THE JOURNEY")}
                 <span className="mt-2 block text-mbg-green">{t("IS THE TEST.")}</span>
               </h1>
