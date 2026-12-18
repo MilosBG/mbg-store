@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowDown, ArrowUpRight} from "lucide-react";
-import { GiBasket} from "react-icons/gi";
+import { GiBasket } from "react-icons/gi";
 
 import ChaptersTitle from "@/components/mbg-components/ChaptersTitle";
 import Container from "@/components/mbg-components/Container";
@@ -413,7 +413,7 @@ export default async function ChapterDetails({ params, searchParams }: PageProps
               {copy.collection}
             </h2>
             <div className="flex shrink-0 items-center gap-2 border border-white/10 bg-white/[0.035] px-3 py-2">
-            size={15} className="text-[#00821A]" aria-hidden="true" />
+              <GiBasket size={15} className="text-[#00821A]" aria-hidden="true" />
               <span className="text-[11px] font-bold uppercase tabular-nums text-white">{countLabel}</span>
             </div>
           </div>
@@ -431,7 +431,7 @@ export default async function ChapterDetails({ params, searchParams }: PageProps
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,130,26,0.09),transparent_70%)]" />
               <div className="relative mx-auto flex max-w-xl flex-col items-center">
                 <div className="mb-5 flex size-14 items-center justify-center rounded-full border border-[#00821A]/45 bg-black/40 sm:size-16">
-                size={25} className="text-[#00821A]" aria-hidden="true" />
+                  <GiBasket size={25} className="text-[#00821A]" aria-hidden="true" />
                 </div>
                 <h3 className="text-lg font-black uppercase leading-tight tracking-[-0.025em] !text-white sm:text-2xl">{copy.emptyTitle}</h3>
                 <p className="mt-3 max-w-sm text-xs leading-6 text-white/65 sm:text-sm">{copy.emptyText}</p>
