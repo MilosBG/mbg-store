@@ -131,9 +131,9 @@ const ProductRail = ({ products }: ProductRailProps) => {
             className="
         flex h-10 w-10 items-center justify-center
         rounded-xs border border-black/10
-        bg-white
+        bg-mbg-green text-mbg-white
         transition-all duration-200
-        hover:border-black hover:bg-mbg-black hover:text-white
+        hover:border-mbg-green hover:bg-mbg-black hover:text-mbg-green
         disabled:pointer-events-none
         disabled:opacity-25
       "
@@ -149,11 +149,11 @@ const ProductRail = ({ products }: ProductRailProps) => {
             className="
         flex h-10 w-10 items-center justify-center
         rounded-xs border border-black/10
-        bg-white
+        bg-mbg-green text-mbg-white
         transition-all duration-200
-        hover:border-black hover:bg-mbg-black hover:text-white
+        hover:border-mbg-green hover:bg-mbg-black hover:text-mbg-green
         disabled:pointer-events-none
-        disabled:opacity-25
+        disabled:opacity-70
       "
           >
             <ArrowRight size={17} />
