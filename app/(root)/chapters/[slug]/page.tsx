@@ -93,7 +93,7 @@ const THEMES: Record<string, ChapterTheme> = {
     surface: "#000000",
     ink: "#FFFFFF",
     title: "#000000",
-    titleShadow: "0 0 2px #00821A, 0 0 6px #00821A66",
+    titleShadow: "0 0 2px #00821A, 0 0 6px #FFFFFF",
   },
   resilience: {
     number: 2,
