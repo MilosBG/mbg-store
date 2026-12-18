@@ -579,7 +579,7 @@ const CartContent = () => {
     >
       <Container className="min-w-0 pb-12 pt-5 sm:pt-8 lg:pb-20">
         <header
-          className="overflow-hidden rounded-sm bg-black text-white"
+          className="overflow-hidden bg-black text-white"
           style={{
             backgroundImage: hoopNetDark,
             backgroundSize: "clamp(84px, 10vw, 128px) auto",
@@ -593,9 +593,9 @@ const CartContent = () => {
               <Link href={localized("/products")} className={`inline-flex min-h-11 items-center gap-2 text-xs font-medium text-white/80 transition hover:text-white ${focus}`}>
                 <ArrowLeft size={15} aria-hidden="true" /> {t.back}
               </Link>
-              <div role="group" aria-label={t.language} className="inline-flex rounded-sm border border-white/25 p-0.5">
+              <div role="group" aria-label={t.language} className="inline-flex border border-white/25 p-0.5">
                 {(["en", "fr"] as const).map((lang) => (
-                  <button key={lang} type="button" disabled={isSubmitting} aria-pressed={language === lang} onClick={() => changeLanguage(lang)} className={`min-h-10 min-w-[48px] rounded-sm px-3 text-xs font-bold uppercase transition ${focus} ${language === lang ? "bg-white text-black" : "text-white/70 hover:bg-white/10"}`}>
+                  <button key={lang} type="button" disabled={isSubmitting} aria-pressed={language === lang} onClick={() => changeLanguage(lang)} className={`min-h-10 min-w-[48px] px-3 text-xs font-bold uppercase transition ${focus} ${language === lang ? "bg-white text-black" : "text-white/70 hover:bg-white/10"}`}>
                     {lang}
                   </button>
                 ))}
