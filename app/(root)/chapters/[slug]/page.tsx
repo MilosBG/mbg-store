@@ -81,6 +81,7 @@ type ChapterTheme = {
   surface: string;
   ink: string;
   title: string;
+  titleShadow?: string;
 };
 
 // The stage retains each chapter's original, exact Milos BG color.
@@ -90,13 +91,14 @@ const THEMES: Record<string, ChapterTheme> = {
     number: 1,
     surface: "#000000",
     ink: "#FFFFFF",
-    title: "#FFFFFF",
+    title: "#000000",
+    titleShadow: "0 0 2px #00821A, 0 0 6px #00821A66",
   },
   resilience: {
     number: 2,
     surface: "#404040",
     ink: "#FFFFFF",
-    title: "#BFBFBF",
+    title: "#404040",
   },
   consistency: {
     number: 3,
@@ -374,7 +376,7 @@ export default async function ChapterDetails({ params, searchParams }: PageProps
                 </span>
               </div>
 
-              <h1 className="break-words text-[clamp(2rem,6.1vw,4.2rem)] font-black uppercase leading-[1.03] tracking-[-0.045em]" style={{ color: theme.title, overflowWrap: "anywhere" }}>
+              <h1 className="break-words text-[clamp(2rem,6.1vw,4.2rem)] font-black uppercase leading-[1.03] tracking-[-0.045em]" style={{ color: theme.title, textShadow: theme.titleShadow, overflowWrap: "anywhere" }}>
                 {localized.title}
               </h1>
 
