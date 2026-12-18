@@ -39,6 +39,7 @@ const CONTENT = {
     loadErrorTitle: "WE COULDN'T LOAD YOUR WISHLIST.",
     loadErrorText: "Something went wrong. Please try again.",
     retry: "Try again",
+    noneAvailable: "No saved outfits are currently available to display.",
     unavailableOne: "One saved outfit could not be loaded.",
     unavailableMany: (count: number) => `${count} saved outfits could not be loaded.`,
     unavailableNote: "You can retry without losing your saved selection.",
@@ -69,6 +70,7 @@ const CONTENT = {
     loadErrorTitle: "IMPOSSIBLE DE CHARGER VOS FAVORIS.",
     loadErrorText: "Une erreur est survenue. Veuillez réessayer.",
     retry: "Réessayer",
+    noneAvailable: "Aucune pièce favorite ne peut être affichée actuellement.",
     unavailableOne: "Une pièce enregistrée n'a pas pu être chargée.",
     unavailableMany: (count: number) => `${count} pièces enregistrées n'ont pas pu être chargées.`,
     unavailableNote: "Vous pouvez réessayer sans perdre votre sélection.",
@@ -333,7 +335,12 @@ export default function Wishlist() {
       ? (activeProducts?.failedCount ?? 0)
       : 0;
 
-  const count = wishlistIds.length;
+  // The number in the hero must match the products actually rendered.
+  // Stored references may point to deleted/unavailable products, or fail to load.
+  // Keep the requested count separate for loading and empty-state decisions.
+  const requestedCount = wishlistIds.length;
+  const count = visibleProducts.length;
+  const showCount = accountReady && (!productsPending || count > 0);
   const shopHref = `/products?lang=${lang}`;
   const homeHref = `/?lang=${lang}`;
 
@@ -400,8 +407,8 @@ export default function Wishlist() {
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/65">{copy.saved}</p>
                 <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1" aria-live="polite">
-                  <span className="text-2xl font-black leading-none tabular-nums text-white sm:text-3xl">{accountReady ? count : "—"}</span>
-                  {accountReady && <span className="text-[11px] text-white/65">{count === 1 ? copy.piece : copy.pieces}</span>}
+                  <span className="text-2xl font-black leading-none tabular-nums text-white sm:text-3xl">{showCount ? count : "—"}</span>
+                  {showCount && <span className="text-[11px] text-white/65">{count === 1 ? copy.piece : copy.pieces}</span>}
                 </div>
               </div>
             </div>
@@ -442,7 +449,7 @@ export default function Wishlist() {
                 <RotateCcw size={14} aria-hidden="true" />{copy.retry}
               </button>
             </div>
-          ) : accountReady && count === 0 ? (
+          ) : accountReady && requestedCount === 0 ? (
             <div className="relative isolate overflow-hidden border border-white/10 bg-[#111311] px-5 py-10 text-center sm:px-8 sm:py-16">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,130,26,0.09),transparent_70%)]" />
               <div className="relative mx-auto flex max-w-xl flex-col items-center">
@@ -472,7 +479,7 @@ export default function Wishlist() {
               {productsPending && (
                 <div role="status">
                   <p className="mb-3 text-xs text-white/65">{copy.loading}</p>
-                  {visibleProducts.length === 0 && <WishlistSkeleton count={count} />}
+                  {visibleProducts.length === 0 && <WishlistSkeleton count={requestedCount} />}
                 </div>
               )}
 
@@ -481,6 +488,7 @@ export default function Wishlist() {
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <AlertTriangle size={19} className="mt-0.5 shrink-0 text-[#BFBFBF]" aria-hidden="true" />
                     <div className="min-w-0">
+                      {count === 0 && <p className="mb-1 text-xs font-bold text-white sm:text-sm">{copy.noneAvailable}</p>}
                       <p className="text-xs font-semibold text-white sm:text-sm">{failedCount === 1 ? copy.unavailableOne : copy.unavailableMany(failedCount)}</p>
                       <p className="mt-1 text-[11px] leading-5 text-white/60">{copy.unavailableNote}</p>
                     </div>
