@@ -106,6 +106,7 @@ type ChapterDocument = {
   slug?: string;
   badge?: string;
   description?: string;
+  descriptionFr?: string;
   image: string;
   products?: Array<ObjectId | string>;
   createdAt?: Date;
@@ -130,6 +131,10 @@ function serializeChapter(
     title: doc.title,
     badge: doc.badge?.trim() || undefined,
     description: doc.description ?? undefined,
+    descriptionFr:
+      typeof doc.descriptionFr === "string"
+        ? doc.descriptionFr.trim() || undefined
+        : undefined,
     image: doc.image,
     products,
   };

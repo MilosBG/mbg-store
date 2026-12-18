@@ -98,6 +98,7 @@ export type Chapter = {
   badge?: string;
   image: string;
   description?: string;
+  descriptionFr?: string;
   href?: string;
   products?: Product[];
 };
