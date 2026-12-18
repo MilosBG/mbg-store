@@ -39,10 +39,6 @@ const CONTENT = {
     loadErrorTitle: "WE COULDN'T LOAD YOUR WISHLIST.",
     loadErrorText: "Something went wrong. Please try again.",
     retry: "Try again",
-    noneAvailable: "No saved outfits are currently available to display.",
-    unavailableOne: "One saved outfit could not be loaded.",
-    unavailableMany: (count: number) => `${count} saved outfits could not be loaded.`,
-    unavailableNote: "You can retry without losing your saved selection.",
     closing: "Five Chapters. One Journey.",
   },
   fr: {
@@ -70,10 +66,6 @@ const CONTENT = {
     loadErrorTitle: "IMPOSSIBLE DE CHARGER VOS FAVORIS.",
     loadErrorText: "Une erreur est survenue. Veuillez réessayer.",
     retry: "Réessayer",
-    noneAvailable: "Aucune pièce favorite ne peut être affichée actuellement.",
-    unavailableOne: "Une pièce enregistrée n'a pas pu être chargée.",
-    unavailableMany: (count: number) => `${count} pièces enregistrées n'ont pas pu être chargées.`,
-    unavailableNote: "Vous pouvez réessayer sans perdre votre sélection.",
     closing: "Cinq chapitres. Un parcours.",
   },
 } as const;
@@ -138,10 +130,8 @@ type AccountState =
 type ProductsState = {
   ownerId: string;
   requestKey: string;
-  retry: number;
   items: Map<string, Product>;
   pending: boolean;
-  failedCount: number;
 };
 
 type ProductCache = {
@@ -172,7 +162,6 @@ export default function Wishlist() {
   const [account, setAccount] = useState<AccountState | null>(null);
   const [accountRetry, setAccountRetry] = useState(0);
   const [products, setProducts] = useState<ProductsState | null>(null);
-  const [productRetry, setProductRetry] = useState(0);
   const cacheRef = useRef<ProductCache | null>(null);
 
   // Only expose data associated with the current Clerk session.
@@ -251,10 +240,8 @@ export default function Wishlist() {
     setProducts({
       ownerId,
       requestKey,
-      retry: productRetry,
       items: new Map(items),
       pending: missingIds.length > 0,
-      failedCount: 0,
     });
 
     if (missingIds.length === 0) return () => controller.abort();
@@ -284,26 +271,22 @@ export default function Wishlist() {
 
       if (controller.signal.aborted) return;
 
-      let failedCount = 0;
       for (const entry of loaded) {
         if (entry) items.set(entry.id, entry.product);
-        else failedCount++;
       }
 
       cacheRef.current = { ownerId, items: new Map(items) };
       setProducts({
         ownerId,
         requestKey,
-        retry: productRetry,
         items: new Map(items),
         pending: false,
-        failedCount,
       });
     }
 
     void getWishlistProducts();
     return () => controller.abort();
-  }, [userId, accountReady, wishlistIds, requestKey, productRetry]);
+  }, [userId, accountReady, wishlistIds, requestKey]);
 
   // Keep the existing ProductCard callback contract.
   const updateSignedInUser = useCallback((updatedUser: User) => {
@@ -318,7 +301,7 @@ export default function Wishlist() {
 
   const activeProducts = isLoaded && userId && products?.ownerId === userId ? products : null;
   const currentRequest =
-    activeProducts !== null && activeProducts.requestKey === requestKey && activeProducts.retry === productRetry;
+    activeProducts !== null && activeProducts.requestKey === requestKey;
   const visibleProducts = wishlistIds.flatMap((id) => {
     const product = activeProducts?.items.get(id);
     return product ? [product] : [];
@@ -330,10 +313,6 @@ export default function Wishlist() {
   const accountFailed = Boolean(userId && activeAccount?.status === "error");
   const productsPending =
     accountReady && visibleProducts.length < wishlistIds.length && (!currentRequest || Boolean(activeProducts?.pending));
-  const failedCount =
-    accountReady && currentRequest && !activeProducts?.pending
-      ? (activeProducts?.failedCount ?? 0)
-      : 0;
 
   // The number in the hero must match the products actually rendered.
   // Stored references may point to deleted/unavailable products, or fail to load.
@@ -449,7 +428,7 @@ export default function Wishlist() {
                 <RotateCcw size={14} aria-hidden="true" />{copy.retry}
               </button>
             </div>
-          ) : accountReady && requestedCount === 0 ? (
+          ) : accountReady && !productsPending && count === 0 ? (
             <div className="relative isolate overflow-hidden border border-white/10 bg-[#111311] px-5 py-10 text-center sm:px-8 sm:py-16">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,130,26,0.09),transparent_70%)]" />
               <div className="relative mx-auto flex max-w-xl flex-col items-center">
@@ -480,22 +459,6 @@ export default function Wishlist() {
                 <div role="status">
                   <p className="mb-3 text-xs text-white/65">{copy.loading}</p>
                   {visibleProducts.length === 0 && <WishlistSkeleton count={requestedCount} />}
-                </div>
-              )}
-
-              {failedCount > 0 && (
-                <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-white/15 border-l-[3px] border-l-[#00821A] bg-[#111311] p-4 sm:p-5">
-                  <div className="flex min-w-0 flex-1 items-start gap-3">
-                    <AlertTriangle size={19} className="mt-0.5 shrink-0 text-[#BFBFBF]" aria-hidden="true" />
-                    <div className="min-w-0">
-                      {count === 0 && <p className="mb-1 text-xs font-bold text-white sm:text-sm">{copy.noneAvailable}</p>}
-                      <p className="text-xs font-semibold text-white sm:text-sm">{failedCount === 1 ? copy.unavailableOne : copy.unavailableMany(failedCount)}</p>
-                      <p className="mt-1 text-[11px] leading-5 text-white/60">{copy.unavailableNote}</p>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => setProductRetry((previous) => previous + 1)} className={`${secondaryButton} ${focusStyle}`}>
-                    <RotateCcw size={14} aria-hidden="true" />{copy.retry}
-                  </button>
                 </div>
               )}
             </div>
