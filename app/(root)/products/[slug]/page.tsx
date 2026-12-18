@@ -131,7 +131,7 @@ const LanguageSwitcher = ({
   return (
     <div className="flex justify-end">
       <div
-        className="flex rounded-sm border border-[#00821A]"
+        className="flex border border-[#00821A]"
         role="group"
         aria-label={lang === "fr" ? "Choisir la langue" : "Choose language"}
       >
