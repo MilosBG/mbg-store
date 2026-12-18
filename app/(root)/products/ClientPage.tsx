@@ -793,9 +793,9 @@ const LanguageSwitch = ({ lang }: { lang: StoreLanguage }) => {
     <nav aria-label={copy.language} className="flex shrink-0 items-center gap-2">
       <Globe2 size={19} aria-hidden="true" className="text-white/80" />
       <span className="hidden text-xs font-medium text-white/80 sm:inline">{copy.language}</span>
-      <div className="flex gap-1 rounded-sm border border-white/30 bg-black/50 p-1">
+      <div className="flex gap-1 border border-white/30 bg-black/50 p-1">
         {(["en", "fr"] as const).map((target) => (
-          <Link key={target} href={languageUrl(target)} scroll={false} lang={target} hrefLang={target} aria-label={target === 'en' ? 'English' : 'Français'} aria-current={lang === target ? 'page' : undefined} className={`flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-sm px-2.5 text-sm font-bold uppercase transition-colors focus-visible:[outline:2px_solid_#FFFFFF] focus-visible:outline-offset-2 sm:min-w-[58px] ${lang === target ? 'bg-mbg-green text-white shadow-[0_0_14px_rgba(0,130,26,0.25)]' : 'text-white hover:bg-white/15'}`}>
+          <Link key={target} href={languageUrl(target)} scroll={false} lang={target} hrefLang={target} aria-label={target === 'en' ? 'English' : 'Français'} aria-current={lang === target ? 'page' : undefined} className={`flex min-h-11 min-w-11 items-center justify-center gap-1 px-2.5 text-sm font-bold uppercase transition-colors focus-visible:[outline:2px_solid_#FFFFFF] focus-visible:outline-offset-2 sm:min-w-[58px] ${lang === target ? 'bg-mbg-green text-white shadow-[0_0_14px_rgba(0,130,26,0.25)]' : 'text-white hover:bg-white/15'}`}>
             {lang === target && <Check size={13} aria-hidden="true" />}{target}
           </Link>
         ))}

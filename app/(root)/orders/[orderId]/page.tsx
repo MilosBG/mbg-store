@@ -225,7 +225,7 @@ export default async function OrderDetailsPage({ params, searchParams }: PagePro
   return (
     <PageFrame language={language} title={t.title} eyebrow={t.eyebrow} description={t.description}>
       <div className="mt-[13px] flex items-center justify-between gap-[8px] sm:mt-[21px]">
-        <Link href={backHref} className="inline-flex min-h-9 min-w-0 items-center gap-[5px] rounded-sm border border-[#9fa9a2] bg-white px-[10px] text-[9px] sm:min-h-11 sm:gap-2 sm:px-[21px] sm:text-[11px] font-bold uppercase text-[#111715] transition-colors hover:border-[#00821A] hover:text-[#00821A]">
+        <Link href={backHref} className="inline-flex min-h-9 min-w-0 items-center gap-[5px] border border-[#9fa9a2] bg-white px-[10px] text-[9px] sm:min-h-11 sm:gap-2 sm:px-[21px] sm:text-[11px] font-bold uppercase text-[#111715] transition-colors hover:border-[#00821A] hover:text-[#00821A]">
           <span aria-hidden="true">←</span> {t.back}
         </Link>
         <LanguageSwitch baseHref={currentHref} language={language} title={t.language} />
@@ -327,9 +327,9 @@ function PageFrame({language,title,eyebrow,description,children}:{language:Langu
 
 function LanguageSwitch({baseHref,language,title}:{baseHref:string;language:Language;title:string}) {
   return (
-    <nav aria-label={title} className="inline-flex shrink-0 items-center gap-[3px] rounded-sm border border-[#bac5bc] bg-[#f7f8f6] p-[3px] sm:gap-1.5 sm:p-1.5">
+    <nav aria-label={title} className="inline-flex shrink-0 items-center gap-[3px] border border-[#bac5bc] bg-[#f7f8f6] p-[3px] sm:gap-1.5 sm:p-1.5">
       <span className="hidden px-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#56605a] sm:inline">{title}</span>
-      {(["en","fr"] as const).map((value)=><Link key={value} href={`${baseHref}?lang=${value}`} lang={value} hrefLang={value} aria-current={language === value ? "page" : undefined} className={`inline-flex min-h-9 min-w-[32px] items-center justify-center rounded-sm px-[6px] text-[10px] sm:min-h-10 sm:min-w-11 sm:px-2 sm:text-[11px] font-black transition-colors ${language===value? "bg-[#00821A] text-white" : "text-[#56605a] hover:bg-[#dfe8df]"}`}>{value.toUpperCase()}</Link>)}
+      {(["en","fr"] as const).map((value)=><Link key={value} href={`${baseHref}?lang=${value}`} lang={value} hrefLang={value} aria-current={language === value ? "page" : undefined} className={`inline-flex min-h-9 min-w-[32px] items-center justify-center px-[6px] text-[10px] sm:min-h-10 sm:min-w-11 sm:px-2 sm:text-[11px] font-black transition-colors ${language===value? "bg-[#00821A] text-white" : "text-[#56605a] hover:bg-[#dfe8df]"}`}>{value.toUpperCase()}</Link>)}
     </nav>
   );
 }

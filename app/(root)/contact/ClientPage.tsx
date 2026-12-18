@@ -427,7 +427,7 @@ export default function ClientPage() {
                 <span className="text-[10px] font-bold uppercase tracking-[0.19em] text-white/65">{copy.kicker}</span>
               </div>
               <h1 className="max-w-[850px] text-[clamp(1.85rem,6.4vw,4.5rem)] font-black uppercase leading-[0.99] tracking-[-0.045em] [text-wrap:balance]">
-                <span className="block text-mbg-black text-shadow-2xs text-shadow-mbg-green/70">{copy.heroLine1}</span>
+                <span className="block text-mbg-green/20 text-shadow-2xs text-shadow-mbg-green/70">{copy.heroLine1}</span>
                 <span className="mt-2 block text-[#00821A]">{copy.heroLine2}</span>
               </h1>
               <div aria-hidden="true" className="mt-7 h-px w-full max-w-lg bg-gradient-to-r from-[#00821A] via-white/20 to-transparent" />
