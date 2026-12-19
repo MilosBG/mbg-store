@@ -7,6 +7,7 @@ import { auth } from "@clerk/nextjs/server";
 import Container from "@/components/mbg-components/Container";
 import { getOrderDetails } from "@/lib/actions/actions";
 import { buildMetadata } from "@/lib/seo";
+import CopyTrackingButton from "./CopyTrackingButton";
 
 type Language = "en" | "fr";
 type PageProps = {
@@ -87,7 +88,8 @@ const copy = {
     parcel: "Shipment tracking",
     trackingNumber: "Tracking number",
     carrier: "Carrier",
-    trackParcel: "Track your parcel",
+    trackParcel: "Track",
+    trackParcelLabel: "Track your parcel (opens in a new tab)",
   },
   fr: {
     eyebrow: "VOTRE PARCOURS / DÉTAIL DE COMMANDE",
@@ -156,7 +158,8 @@ const copy = {
     parcel: "Suivi de l’expédition",
     trackingNumber: "Numéro de suivi",
     carrier: "Transporteur",
-    trackParcel: "Suivre le colis",
+    trackParcel: "Suivre",
+    trackParcelLabel: "Suivre le colis (nouvel onglet)",
   },
 } as const;
 
@@ -220,7 +223,12 @@ export default async function OrderDetailsPage({ params, searchParams }: PagePro
   const stage = stageFromStatus(status);
   const statusText = translateStatus(status,t);
   const isNeutralStatus = stage === null;
-  const trackingUrl = safeTrackingUrl(order.trackingUrl);
+  // Admin may store a complete tracking link in either field.
+  const trackingNumber = typeof order.trackingNumber === "string" ? order.trackingNumber.trim() : "";
+  const savedTrackingUrl = typeof order.trackingUrl === "string" ? order.trackingUrl.trim() : "";
+  const explicitTrackingUrl = safeTrackingUrl(savedTrackingUrl);
+  const trackingUrl = explicitTrackingUrl ?? safeTrackingUrl(trackingNumber);
+  const trackingValue = trackingNumber || (explicitTrackingUrl ? savedTrackingUrl : "");
 
   return (
     <PageFrame language={language} title={t.title} eyebrow={t.eyebrow} description={t.description}>
@@ -264,14 +272,42 @@ export default async function OrderDetailsPage({ params, searchParams }: PagePro
           </div>
           {stage !== null ? <OrderProgress stage={stage} order={order} language={language} t={t} /> : <p className="mt-[21px] rounded-sm border border-[#d1d8d2] bg-[#e7eae8] px-[21px] py-[13px] text-[12px] font-bold text-[#48564d]">{statusText}</p>}
           <div className="mt-[21px] border-l-[3px] border-[#00821A] bg-[#e7ebe7] px-[21px] py-[13px] text-[12px] leading-[1.65] text-[#39463d]">{statusMessage(status,t)}</div>
-          {(order.trackingNumber || order.transporter || trackingUrl) && (
-            <div className="mt-[13px] grid gap-[8px] rounded-sm border border-[#c6cec8] bg-white p-[13px] sm:mt-[21px] sm:grid-cols-2 sm:p-[21px]">
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#00821A]">{t.parcel}</p>
-                {order.transporter && <p className="mt-[8px] break-words text-[11px] text-[#56605a]">{t.carrier} · <strong className="text-[#111715]">{order.transporter}</strong></p>}
-                {order.trackingNumber && <p className="mt-[8px] break-all text-[11px] text-[#56605a]">{t.trackingNumber} · <strong className="text-[#111715]">{order.trackingNumber}</strong></p>}
-              </div>
-              {trackingUrl && <a href={trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center justify-center self-center rounded-sm bg-[#111715] px-[13px] text-[10px] sm:min-h-11 sm:px-[21px] sm:text-[11px] font-bold uppercase text-white hover:bg-[#00821A]">{t.trackParcel} ↗</a>}
+          {(trackingValue || order.transporter) && (
+            <div className="mt-[13px] min-w-0 rounded-sm border border-[#c6cec8] bg-white p-[13px] sm:mt-[21px] sm:p-[21px]">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#00821A]">{t.parcel}</p>
+              {order.transporter && (
+                <p className="mt-[8px] break-words text-[11px] text-[#56605a]">
+                  {t.carrier} · <strong className="text-[#111715]">{order.transporter}</strong>
+                </p>
+              )}
+
+              {trackingValue && (
+                <div className="mt-[8px] grid min-w-0 items-center gap-[8px] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-[13px]">
+                  <p className="min-w-0 break-all text-[11px] leading-[1.65] text-[#56605a]">
+                    {t.trackingNumber} ·{" "}
+                    <strong className="select-text text-[#111715]">{trackingValue}</strong>
+                  </p>
+
+                  <div className="flex min-w-0 flex-wrap items-center gap-[6px] sm:justify-end">
+                    <CopyTrackingButton
+                      key={`${language}:${trackingValue}`}
+                      value={trackingValue}
+                      language={language}
+                    />
+                    {trackingUrl && (
+                      <a
+                        href={trackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t.trackParcelLabel}
+                        className="inline-flex min-h-10 items-center justify-center gap-[6px] rounded-sm border border-[#00821A] bg-[#00821A] px-[13px] text-[10px] font-bold uppercase text-white transition-colors hover:border-[#111715] hover:bg-[#111715] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00821A] sm:min-h-11 sm:text-[11px]"
+                      >
+                        {t.trackParcel} <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -419,8 +455,21 @@ function resolveShippingAmount(method:ResolvedOrder["shippingMethod"],subtotal:n
   return Math.max(totalAmount-subtotal,0);
 }
 
-function safeTrackingUrl(value:unknown):string|null {
-  if(typeof value!=="string")return null;
-  try {const url=new URL(value);return (url.protocol==="https:"||url.protocol==="http:")&&!url.username&&!url.password?url.toString():null;}
-  catch {return null;}
+function safeTrackingUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const input = value.trim();
+  const candidate = /^www\./i.test(input) ? `https://${input}` : input;
+  if (!/^https?:\/\//i.test(candidate) || /[\s\\]/.test(candidate)) return null;
+
+  try {
+    const url = new URL(candidate);
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      url.hostname &&
+      !url.username &&
+      !url.password
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
 }
