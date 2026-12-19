@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { IoListCircleSharp } from "react-icons/io5";
 
@@ -22,9 +22,107 @@ import type { HeaderBannerItem } from "@/lib/header-announcements";
 
 type HeaderProps = { bannerItems?: HeaderBannerItem[] };
 
+type ProductHeaderState = {
+  pathname: string;
+  height: number;
+  hidden: boolean;
+};
+
 const Header = ({ bannerItems = [] }: HeaderProps) => {
   const router = useRouter();
+  const pathname = usePathname();
   const { user } = useUser();
+
+  // Only /products/[slug], not /products or nested product routes.
+  // Search parameters (including ?lang=fr) do not change this condition.
+  const isProductDetail = /^\/products\/[^/]+\/?$/.test(pathname ?? "");
+  const headerRef = useRef<HTMLElement>(null);
+  const [productHeader, setProductHeader] = useState<ProductHeaderState | null>(null);
+  const fixedProductHeader =
+    isProductDetail && productHeader?.pathname === pathname
+      ? productHeader
+      : null;
+
+  useLayoutEffect(() => {
+    if (!isProductDetail || !pathname || !headerRef.current) return;
+
+    const header = headerRef.current;
+    let frame: number | null = null;
+    let observedMain: HTMLElement | null = null;
+
+    // Reserve the real header height, including the announcement bar.
+    // Keep the hoop visible until the purchase button has left the viewport
+    // above us; never hide the destination during a basketball animation.
+    const update = () => {
+      const button = document.querySelector<HTMLButtonElement>(
+        "[data-mbg-hoop-trigger]",
+      );
+      const main = button?.closest("main") ?? null;
+
+      if (main !== observedMain) {
+        if (observedMain) resizeObserver?.unobserve(observedMain);
+        if (main) resizeObserver?.observe(main);
+        observedMain = main;
+      }
+
+      const animating = button?.dataset.mbgHoopAnimating === "true";
+      const passedButton = Boolean(
+        button && button.getBoundingClientRect().bottom <= 0,
+      );
+      const height = header.getBoundingClientRect().height;
+      const hidden =
+        passedButton && !animating && !header.contains(document.activeElement);
+
+      setProductHeader((current) =>
+        current?.pathname === pathname &&
+        current.height === height &&
+        current.hidden === hidden
+          ? current
+          : { pathname, height, hidden },
+      );
+    };
+
+    const scheduleUpdate = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        update();
+      });
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(scheduleUpdate)
+        : null;
+
+    resizeObserver?.observe(header);
+
+    // Also cover streamed page content, stock or option changes, and the
+    // start/end of the existing animation without coupling it to the cart.
+    const mutationObserver = new MutationObserver(scheduleUpdate);
+    mutationObserver.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-mbg-hoop-animating"],
+    });
+
+    update();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    header.addEventListener("focusin", scheduleUpdate);
+    header.addEventListener("focusout", scheduleUpdate);
+
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
+      mutationObserver.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      header.removeEventListener("focusin", scheduleUpdate);
+      header.removeEventListener("focusout", scheduleUpdate);
+    };
+  }, [isProductDetail, pathname]);
 
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -94,7 +192,15 @@ const Header = ({ bannerItems = [] }: HeaderProps) => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-mbg-black shadow-md">
+    <>
+    <header
+      ref={headerRef}
+      className={
+        fixedProductHeader
+          ? `fixed inset-x-0 top-0 z-50 bg-mbg-black shadow-md${fixedProductHeader.hidden ? " invisible pointer-events-none" : ""}`
+          : "sticky top-0 z-50 bg-mbg-black shadow-md"
+      }
+    >
       <Container className="py-3 text-mbg-darkgrey">
         {/* ============================================================= */}
         {/* LOGO */}
@@ -560,6 +666,13 @@ const Header = ({ bannerItems = [] }: HeaderProps) => {
         />
       </Suspense>
     </header>
+    {fixedProductHeader && (
+      <div
+        aria-hidden="true"
+        style={{ height: fixedProductHeader.height }}
+      />
+    )}
+    </>
   );
 };
 

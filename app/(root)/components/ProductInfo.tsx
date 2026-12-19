@@ -651,6 +651,8 @@ const ProductInfo = ({ productInfo, lang = "en" }: ProductInfoProps) => {
             )}
           </div>
           <button ref={shootBtnRef} type="button" disabled={!canAddToCart} aria-disabled={!canAddToCart}
+            data-mbg-hoop-trigger=""
+            data-mbg-hoop-animating={animationData ? "true" : "false"}
             onClick={() => {
               if (!canAddToCart) return;
               const start = shootBtnRef.current?.getBoundingClientRect();
