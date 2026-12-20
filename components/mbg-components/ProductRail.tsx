@@ -116,7 +116,7 @@ const ProductRail = ({ products }: ProductRailProps) => {
   return (
     <div className="w-full bg-mbg-black inset-shadow-sm/20 p-4 px-5">
       {/* HEADER */}
-      <div className="mb-5 flex items-center justify-between gap-4 bg-linear-to-t from-mbg-green/50 to-mbg-black border-1 border-mbg-green px-2 py-2">
+      <div className="mb-5 flex items-center justify-between gap-4 bg-linear-to-t from-mbg-green/50 to-mbg-black px-2 py-2">
         <div className="w-full text-center sm:w-auto sm:text-left">
           <h2 className="heading2-bold text-mbg-green py-2 uppercase">Outfits</h2>
         </div>
