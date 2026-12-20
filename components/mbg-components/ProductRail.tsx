@@ -114,9 +114,9 @@ const ProductRail = ({ products }: ProductRailProps) => {
   }
 
   return (
-    <div className="w-full bg-mbg-white/80 inset-shadow-sm/20 border-1 border-mbg-rgbalight p-4 px-5">
+    <div className="w-full bg-mbg-black/80 inset-shadow-sm/20 border-1 border-mbg-green p-4 px-5">
       {/* HEADER */}
-      <div className="mb-5 flex items-center justify-between gap-4 bg-mbg-black/90 px-2 py-2">
+      <div className="mb-5 flex items-center justify-between gap-4 bg-mbg-green/90 px-2 py-2">
         <div className="w-full text-center sm:w-auto sm:text-left">
           <h2 className="heading2-bold text-mbg-white/90 py-2 uppercase">Outfits</h2>
         </div>
@@ -131,7 +131,7 @@ const ProductRail = ({ products }: ProductRailProps) => {
             className="
         flex h-10 w-10 items-center justify-center
         rounded-xs border border-black/10
-        bg-mbg-green text-mbg-white
+        bg-mbg-black text-mbg-white
         transition-all duration-200
         hover:border-mbg-green hover:bg-mbg-black hover:text-mbg-green
         disabled:pointer-events-none
@@ -149,7 +149,7 @@ const ProductRail = ({ products }: ProductRailProps) => {
             className="
         flex h-10 w-10 items-center justify-center
         rounded-xs border border-black/10
-        bg-mbg-green text-mbg-white
+        bg-mbg-black text-mbg-white
         transition-all duration-200
         hover:border-mbg-green hover:bg-mbg-black hover:text-mbg-green
         disabled:pointer-events-none
