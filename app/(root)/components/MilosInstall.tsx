@@ -235,9 +235,9 @@ export default function MilosInstall({ lang = "en", className = "" }: Props) {
           <span className="mbgi-logo" aria-hidden="true" />
           <div className="mbgi-copy">
             <strong className="mbgi-name">
-              <span>Milos BG</span>
+              <span className="pt-1" >Milos BG</span>
               <Image src={GrindUntilAchieve} alt="" width={18} height={18}
-                className="mbgi-symbol" />
+                 />
             </strong>
             <p className="mbgi-text">{t.description}</p>
           </div>
@@ -314,7 +314,7 @@ const styles = `
   color: inherit;
   border: 0;
   background: none;
-  border-radius: 3px;
+  border-radius: 0.125rem;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
