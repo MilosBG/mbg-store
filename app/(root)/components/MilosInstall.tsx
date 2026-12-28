@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { GrindUntilAchieve } from "@/images";
 import { useEffect, useId, useRef, useState } from "react";
 
 type Locale = "fr" | "en";
@@ -80,20 +82,45 @@ function currentDevice(): Device {
   return "desktop";
 }
 
-function Flower() {
-  return (
-    <svg className="mbgi-flower" aria-hidden="true" viewBox="0 0 40 40" fill="currentColor">
-      {[0, 72, 144, 216, 288].map((angle) => (
-        <path key={angle} transform={`rotate(${angle} 20 20)`}
-          d="M19 18.9C13.7 16 11.8 9.5 13.5 5.6C15.5 .2 23 .1 26.4 4.2C29.1 7.8 26.8 11 23.8 12.9C21.5 14.3 19.7 15.5 19 18.9Z" />
-      ))}
-    </svg>
-  );
+/**
+ * Texture de réfraction du biseau. Rouge et vert codent les décalages X/Y.
+ * La zone centrale est neutre. Calcul à taille réduite uniquement au redimensionnement.
+ */
+function lensMap(width: number, height: number) {
+  const ratio = Math.min(1, 520 / width, 240 / height);
+  const canvas = document.createElement("canvas");
+  const w = canvas.width = Math.max(1, Math.round(width * ratio));
+  const h = canvas.height = Math.max(1, Math.round(height * ratio));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const pixels = ctx.createImageData(w, h);
+  const radius = Math.min(13 * ratio, w / 2, h / 2);
+  const depth = Math.max(1, 10 * ratio);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const px = x + .5 - w / 2;
+      const py = y + .5 - h / 2;
+      const dx = Math.max(0, Math.abs(px) - w / 2 + radius);
+      const dy = Math.max(0, Math.abs(py) - h / 2 + radius);
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const edge = Math.min(1, Math.max(0, 1 - (radius - distance) / depth));
+      const bend = distance ? (120 * edge * edge) / distance : 0;
+      const i = (y * w + x) * 4;
+      pixels.data[i] = 128 - Math.sign(px) * dx * bend;
+      pixels.data[i + 1] = 128 - Math.sign(py) * dy * bend;
+      pixels.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return canvas.toDataURL();
 }
 
 export default function MilosInstall({ lang = "en", className = "" }: Props) {
   const t = copy[lang];
   const titleId = useId();
+  const lensId = "mbgi-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const surface = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<string | null>(null);
   const prompt = useRef<InstallPrompt | null>(null);
   const guide = useRef<HTMLDialogElement>(null);
   const [device, setDevice] = useState<Device>("desktop");
@@ -128,6 +155,29 @@ export default function MilosInstall({ lang = "en", className = "" }: Props) {
       mode.removeEventListener?.("change", checkMode);
     };
   }, [hidden]);
+
+  // La largeur suit le vrai bouton du Hero, y compris si la langue ou la police change.
+  useEffect(() => {
+    const card = surface.current;
+    if (!card || hidden || typeof ResizeObserver === "undefined") return;
+    const cta = card.closest("section")?.querySelector<HTMLAnchorElement>(
+      'a[href*="/grind-until-achieve"]'
+    );
+    const refract = CSS.supports("backdrop-filter", 'url("#lens") blur(2px)');
+    const observer = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        if (target === cta) {
+          const width = cta.getBoundingClientRect().width;
+          if (width > 0) card.style.setProperty("--cta-width", width + "px");
+        } else if (target === card && refract && contentRect.width > 0) {
+          setMap(lensMap(card.offsetWidth, card.offsetHeight));
+        }
+      }
+    });
+    observer.observe(card);
+    if (cta) observer.observe(cta);
+    return () => observer.disconnect();
+  }, [hidden, lang]);
 
   function showGuide() {
     setDevice(currentDevice());
@@ -165,17 +215,36 @@ export default function MilosInstall({ lang = "en", className = "" }: Props) {
   return (
     <div className={`mbgi ${className}`} lang={lang}>
       <style>{styles}</style>
-      <div className="mbgi-card" role="group" aria-label="Milos BG">
+      <div className="mbgi-card" role="group" aria-label="Milos BG" ref={surface}>
+        {map && (
+          <svg width="0" height="0" className="mbgi-filter" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id={lensId} x="0%" y="0%" width="100%" height="100%"
+                colorInterpolationFilters="sRGB">
+                <feImage href={map} preserveAspectRatio="none" result="edges" />
+                <feDisplacementMap in="SourceGraphic" in2="edges" scale="24"
+                  xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+            </defs>
+          </svg>
+        )}
+        <span className="mbgi-glass" aria-hidden="true"
+          style={map ? { backdropFilter: `blur(5px) saturate(135%) url("#${lensId}")` } : undefined}
+        />
         <div className="mbgi-brand">
           <span className="mbgi-logo" aria-hidden="true" />
-          <div>
-            <strong className="mbgi-name">Milos BG <Flower /></strong>
+          <div className="mbgi-copy">
+            <strong className="mbgi-name">
+              <span>Milos BG</span>
+              <Image src={GrindUntilAchieve} alt="" width={18} height={18}
+                className="mbgi-symbol" />
+            </strong>
             <p className="mbgi-text">{t.description}</p>
           </div>
         </div>
         <button type="button" className="mbgi-install" onClick={install}
           aria-busy={pending} disabled={pending}>
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
           </svg>
@@ -252,97 +321,163 @@ const styles = `
 }
 .mbgi button:focus-visible { outline: 3px solid #000; outline-offset: 3px }
 .mbgi-card {
+  --bevel: 13px;
+  --gutter: .75rem;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 1.125rem;
-  padding: 1.125rem;
-  border: 1px solid rgba(255,255,255,.92);
-  border-radius: 4px;
-  background: linear-gradient(110deg, #fffffff0, #ffffffcb 76%, #ffffffed), #ffffff14;
-  -webkit-backdrop-filter: blur(20px) saturate(115%);
-  backdrop-filter: blur(20px) saturate(115%);
-  box-shadow: 0 9px 28px #00000014, 0 2px 6px #0000000d, 0 0 0 1px #00000008, inset 0 1px 0 #fff;
+  gap: 1rem;
+  /* Les bords de verre débordent dans la marge du Hero, pas le bouton. */
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 1rem var(--gutter) var(--gutter);
+  color: #fff;
+  border-radius: var(--bevel);
+  background:
+    radial-gradient(ellipse 24% 125% at 109% 84%, transparent 28%, #00821a77 42%, #00821a22 60%, transparent 80%),
+    radial-gradient(ellipse 35% 110% at 100% -10%, #ffffff44, #00821a66 28%, #00821a26 53%, transparent 80%),
+    radial-gradient(ellipse 31% 162% at -7% 106%, #ffffff47, #ffffff10 49%, transparent 78%);
+  box-shadow: 0 7px 19px #00000029, 0 2px 6px #0000001c;
+}
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .mbgi-card::before { display: none }
+}
+.mbgi-filter { position: absolute; pointer-events: none }
+.mbgi-glass {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 73% 127% at 36% 103%, #00000073 36%, transparent 83%),
+    radial-gradient(ellipse 23% 125% at 107% 86%, transparent 20%, #ffffff38 41%, transparent 50%),
+    radial-gradient(ellipse 34% 132% at 106% 18%, #ffffff35, transparent 58%),
+    linear-gradient(117deg, #ffffff1a, #ffffff07 26%, #ffffff03 58%, #ffffff12),
+    #00000038;
+  -webkit-backdrop-filter: blur(6px) saturate(135%);
+  backdrop-filter: blur(6px) saturate(135%);
+  box-shadow:
+    inset 1px 1px 2px #ffffff38,
+    inset -1px -1px 2px #ffffff48,
+    inset 3px 4px 11px -4px #ffffff27,
+    inset -4px -3px 10px -5px #ffffff30;
+}
+/* Les reflets restent sur le pourtour et ne voilent pas les lettres. */
+.mbgi-card::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  padding: 1.4px;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 22% 6% at 62% 100%, #fff, transparent),
+    radial-gradient(ellipse 17% 5% at 37% 0, #ffffffa6, transparent),
+    linear-gradient(115deg, #ffffff9e, #ffffff12 15%, #ffffff21 28%, #ffffffbb 40%,
+      #ffffff17 47%, #ffffff08 63%, #ffffff80 83%, #ffffffc7 93%, #ffffff38);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 .mbgi-brand {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: .95rem;
+  align-items: start;
+  gap: .875rem;
   min-width: 0;
 }
 .mbgi-logo {
-  width: 3.875rem;
+  width: 3.25rem;
   aspect-ratio: 1;
   background: #000 url("${monogram}") center / 125% no-repeat;
   border-radius: 3px;
-  box-shadow: 0 3px 8px #0002;
+  box-shadow: inset 0 0 0 1px #ffffff29, 0 3px 8px #0002;
+}
+.mbgi-copy {
+  min-width: 0;
+  text-shadow: 0 1px 5px #0009;
 }
 .mbgi-name {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: .5rem;
-  font-size: 1.4rem;
+  gap: .4rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: .025em;
-  line-height: 1.1;
+  letter-spacing: .045em;
+  line-height: 1;
   text-transform: uppercase;
+  color: #fff;
+  margin-top: -.203em;
 }
-.mbgi-flower { color: var(--mbgi-green); width: .84em; height: .84em }
+.mbgi-name span { text-box: trim-both cap alphabetic }
+.mbgi .mbgi-symbol {
+  width: 1.05em;
+  height: 1.05em;
+  object-fit: contain;
+  flex: none;
+  filter: brightness(0) invert(31%) sepia(80%) saturate(1720%) hue-rotate(110deg) brightness(114%) contrast(106%) drop-shadow(0 0 4px #00821a4d);
+}
 .mbgi .mbgi-text {
   margin: .25rem 0 0;
   padding: 0;
-  color: #404040;
-  font-size: .925rem;
+  color: #ffffffd9;
+  font-size: .8125rem;
   font-weight: 400;
   line-height: 1.35;
   text-wrap: balance;
 }
 .mbgi .mbgi-install {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .65rem;
+  gap: .75rem;
   width: 100%;
   min-width: 0;
-  min-height: 3.125rem;
-  padding: .8rem 1rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--mbgi-green);
+  border-radius: 0;
   background: var(--mbgi-green);
   color: #fff;
-  font-size: .92rem;
-  font-weight: 600;
-  letter-spacing: .075em;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .18em;
   text-transform: uppercase;
-  line-height: 1.25;
-  box-shadow: 0 4px 11px #00821a26, inset 0 1px 0 #ffffff36;
-  transition: background-color .22s, transform .2s, box-shadow .22s;
+  line-height: 1.5;
+  box-shadow: 0 3px 12px #00821a33;
+  transition: background-color .3s, transform .2s, box-shadow .22s;
 }
+.mbgi .mbgi-install:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
 .mbgi-install svg { flex: none; transition: transform .22s }
 .mbgi-install span { min-width: 0 }
-.mbgi .mbgi-install:disabled { cursor: progress; background: #404040 }
-@container mbgi (min-width: 38rem) {
-  .mbgi-card {
-    grid-template-columns: minmax(0,1fr) auto;
-    gap: 1.5rem;
-    padding: 1.5rem 1.75rem;
+.mbgi .mbgi-install:disabled { cursor: progress; background: #404040; border-color: #404040 }
+@media (min-width: 640px) {
+  @container mbgi (min-width: 32rem) {
+    .mbgi-card {
+      grid-template-columns: minmax(0, 1fr) min(51%, var(--cta-width, 13rem));
+      gap: 1.25rem;
+      margin-inline: 0;
+      padding: 1.25rem 1.4rem;
+    }
+    .mbgi-logo { width: 3.5rem }
+    .mbgi-brand { gap: 1rem }
+    .mbgi-name { font-size: 1.125rem }
+    .mbgi .mbgi-text { font-size: .875rem }
   }
-  .mbgi-brand { gap: 1.2rem }
-  .mbgi-logo { width: 4.5rem }
-  .mbgi-name { font-size: 1.625rem }
-  .mbgi .mbgi-text { font-size: 1rem }
-  .mbgi .mbgi-install { min-width: 12.4rem; min-height: 3.375rem; padding-inline: 1.35rem }
 }
-@container mbgi (max-width: 19.5rem) {
-  .mbgi-card { padding: .875rem; gap: .875rem }
-  .mbgi-logo { width: 3.25rem }
+@container mbgi (max-width: 18rem) {
+  .mbgi-card { --gutter: .625rem; gap: .875rem }
+  .mbgi-logo { width: 3rem }
   .mbgi-brand { gap: .75rem }
-  .mbgi-name { font-size: 1.2rem }
-  .mbgi .mbgi-text { font-size: .875rem }
+  .mbgi-name { font-size: .9375rem }
 }
 @container mbgi (max-width: 14rem) {
+  .mbgi-card { --gutter: .4rem }
   .mbgi-brand { grid-template-columns: 1fr; justify-items: center; text-align: center }
   .mbgi-name { justify-content: center }
   .mbgi .mbgi-install { flex-wrap: wrap; padding-inline: .5rem }
@@ -414,8 +549,8 @@ const styles = `
     z-index: 1;
     inset: -15% 0;
     pointer-events: none;
-    background: linear-gradient(110deg, transparent 28%, #4040400b 40%, #ffffff17 43%,
-      #ffffff35 49%, #ffffff0f 54%, #40404009 57%, #ffffff21 61%, transparent 69%);
+    background: linear-gradient(110deg, transparent 30%, #ffffff04 40%, #ffffff18 46%,
+      #ffffff34 49%, #ffffff09 55%, transparent 58%, #ffffff15 62%, transparent 69%);
     transform: translateX(-100%);
     animation: mbgi-shine 7s ease-in-out .35s infinite;
   }
@@ -432,7 +567,7 @@ const styles = `
 }
 @media (forced-colors: active) {
   .mbgi-card, .mbgi button { border: 1px solid ButtonText }
-  .mbgi-card::after { display: none }
+  .mbgi-card::after, .mbgi-card::before, .mbgi-glass { display: none }
   .mbgi-devices button[aria-pressed=true] { border: 3px solid Highlight }
 }
 `;
