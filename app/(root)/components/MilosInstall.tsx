@@ -237,7 +237,7 @@ export default function MilosInstall({ lang = "en", className = "" }: Props) {
             <strong className="mbgi-name">
               <span className="pt-1" >Milos BG</span>
               <Image src={GrindUntilAchieve} alt="" width={18} height={18}
-                className="p" />
+                className="pt-1" />
             </strong>
             <p className="mbgi-text">{t.description}</p>
           </div>
