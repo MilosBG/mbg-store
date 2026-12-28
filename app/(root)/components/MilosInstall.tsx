@@ -350,7 +350,7 @@ const styles = `
   pointer-events: none;
   z-index: -1;
   inset: 0;
-  border-radius: 0.125rem;
+  border-radius: inherit;
   background:
     radial-gradient(ellipse 73% 127% at 36% 103%, #00000073 36%, transparent 83%),
     radial-gradient(ellipse 23% 125% at 107% 86%, transparent 20%, #ffffff38 41%, transparent 50%),
@@ -372,7 +372,7 @@ const styles = `
   pointer-events: none;
   inset: 0;
   padding: 1.4px;
-  border-radius: 0.125rem;
+  border-radius: inherit;
   background:
     radial-gradient(ellipse 22% 6% at 62% 100%, #fff, transparent),
     radial-gradient(ellipse 17% 5% at 37% 0, #ffffffa6, transparent),
@@ -391,11 +391,11 @@ const styles = `
   min-width: 0;
 }
 .mbgi-logo {
-  width: 4rem;
+  width: 3.25rem;
   aspect-ratio: 1;
   background: #000 url("${monogram}") center / 125% no-repeat;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1px #00821A96, 0 3px 8px #0002;
+  box-shadow: inset 0 0 0 1px #00821A, 0 3px 8px #0002;
 }
 .mbgi-copy {
   min-width: 0;
