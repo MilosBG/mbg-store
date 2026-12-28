@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./GrindUntilAchieveHero.module.css";
+import MilosInstall from "./MilosInstall";
 
 import {
   normalizeStoreLanguage,
@@ -405,6 +406,8 @@ export default function GrindUntilAchieveHero({
               </p>
             </div>
           </div>
+
+          <MilosInstall lang={lang} className="mt-8 sm:mt-10" />
         </div>
       </div>
 
