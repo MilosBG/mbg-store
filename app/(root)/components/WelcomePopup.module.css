@@ -1,6 +1,6 @@
 .dialog {
   --pad: clamp(18px, 5vw, 35px);
-  --green: #00821a;
+  --green: #000000;
   --limit: calc(100dvh - 32px);
   position: fixed;
   inset: 0;
@@ -241,7 +241,7 @@
 .dialog :is(a,button):focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .dialog .close:focus-visible { outline: 1px solid white; outline-offset: -1px; }
 @media (hover: hover) {
-  .dialog .network:hover { background-color: #0000008f; border-color: #ffffffba; transform: translateY(-2px); }
+  .dialog .network:hover { background-color: #00821a8f; border-color: #ffffffba; transform: translateY(-2px); }
   .dialog .cta:hover, .dialog .close:hover, .code button:hover { color: black; background: white; }
   .dialog .skip:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
 }
