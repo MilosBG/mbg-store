@@ -198,7 +198,7 @@ const ProductDetails = async ({ params, searchParams }: PageProps) => {
           detailText: "Explore the details, materials and finishing touches of this piece.",
           quest: "A CHAPTER TO WEAR",
           questText:
-            "Beyond the court, beyond the ordinary. Every piece is crafted to accompany your journey, embody your mindset and reflect your determination. Make it yours, customize your fit when available, and step into your next chapter.",
+            "Beyond the court, beyond the ordinary. Every piece is crafted to accompany your journey, embody your mentality and reflect your determination. Make it yours, customize your fit when available, and step into your next chapter.",
           discover: "DISCOVER GRIND UNTIL ACHIEVE",
         };
 
