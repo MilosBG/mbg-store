@@ -12,7 +12,7 @@ export const metadata = buildMetadata({
     "Milos BG",
     "book",
     "ebook",
-    "basketball mindset",
+    "basketball mentality",
     "progression",
     "GRIND",
     "RESILIENCE",

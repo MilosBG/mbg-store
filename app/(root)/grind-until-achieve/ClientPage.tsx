@@ -374,7 +374,7 @@ const ContentEN: React.FC<{
           `}
         >
           {[
-            ["Basketball", "provides the mindset."],
+            ["Basketball", "provides the mentality."],
             ["Craftsmanship", "provides the material."],
             ["Design", "provides the language."],
             ["The five chapters", "provide the structure."],
