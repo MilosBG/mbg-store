@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "delayMs": 4000,
+  "titleEn": "Welcome to Milos BG",
+  "titleFr": "Bienvenue chez Milos BG",
+  "messageEn": "From the court to the workshop, follow each piece as it takes shape.",
+  "messageFr": "Du terrain à l’atelier, suis la création de chaque pièce.",
+  "promoEn": "",
+  "promoFr": "",
+  "promoCode": "",
+  "ctaLabelEn": "Explore the outfits",
+  "ctaLabelFr": "Découvrir les tenues",
+  "ctaHref": "/products",
+  "instagram": "https://www.instagram.com/m.i.l.o.s.bg/",
+  "youtube": "https://www.youtube.com/@milos-bg",
+  "facebook": "https://www.facebook.com/people/Milos-BG/61596312179428/",
+  "threads": "https://www.threads.com/@m.i.l.o.s.bg",
+  "dailymotion": "https://www.dailymotion.com/user/m.i.l.o.s.bg"
+}
