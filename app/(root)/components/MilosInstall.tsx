@@ -237,7 +237,7 @@ export default function MilosInstall({ lang = "en", className = "" }: Props) {
             <strong className="mbgi-name">
               <span className="pt-1" >Milos BG</span>
               <Image src={GrindUntilAchieve} alt="" width={18} height={18}
-                 />
+                className="p" />
             </strong>
             <p className="mbgi-text">{t.description}</p>
           </div>
@@ -321,7 +321,7 @@ const styles = `
 }
 .mbgi button:focus-visible { outline: 3px solid #000; outline-offset: 3px }
 .mbgi-card {
-  --bevel: 13px;
+  --bevel: 0.125rem;
   --gutter: .75rem;
   position: relative;
   isolation: isolate;
@@ -394,7 +394,7 @@ const styles = `
   width: 3.25rem;
   aspect-ratio: 1;
   background: #000 url("${monogram}") center / 125% no-repeat;
-  border-radius: 3px;
+  border-radius: 0.125rem;
   box-shadow: inset 0 0 0 1px #00821A, 0 3px 8px #0002;
 }
 .mbgi-copy {
@@ -495,7 +495,7 @@ const styles = `
   overscroll-behavior: contain;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 0.125rem;
   color: #000;
   background: #fff;
   box-shadow: 0 14px 52px #0003;
