@@ -410,7 +410,7 @@ const styles = `
   font-weight: 700;
   letter-spacing: .045em;
   line-height: 1;
-  text-transform: uppercase;
+  text-transform: none;
   color: #fff;
   margin-top: -.203em;
 }
