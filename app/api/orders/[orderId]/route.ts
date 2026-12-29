@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
 const ADMIN_API_BASE = (() => {
@@ -9,13 +10,14 @@ const ADMIN_API_BASE = (() => {
 const STOREFRONT_SERVICE_TOKEN =
   process.env.ADMIN_SERVICE_TOKEN?.trim() ||
   process.env.STOREFRONT_SERVICE_TOKEN?.trim() ||
-  process.env.NEXT_PUBLIC_STOREFRONT_SERVICE_TOKEN?.trim() ||
   null;
 
 export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ orderId: string }> },
 ) {
+  const { userId } = await auth();
+  if (!userId) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const { orderId } = await context.params;
   const rawOrderId = orderId?.trim();
 
@@ -71,7 +73,13 @@ export async function GET(
           );
         }
 
-        return NextResponse.json(payload, { status: adminResponse.status });
+        // Discount codes in order history are visible only to the actual buyer.
+        if (adminResponse.ok && (payload.orderDetails ?? payload.order ?? payload).customerClerkId !== userId) {
+          return NextResponse.json({ error: "Not found." }, { status: 404 });
+        }
+        return NextResponse.json(payload, {
+          status: adminResponse.status, headers: { "Cache-Control": "private, no-store" },
+        });
       }
 
       if (!text) {

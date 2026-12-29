@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, Copy } from "lucide-react";
 import type { HeaderBannerItem } from "@/lib/header-announcements";
 import styles from "./HeaderAnnouncementBar.module.css";
@@ -51,13 +52,35 @@ async function copyCode(code: string): Promise<boolean> {
 }
 
 /** Visible while mbg-admin returns at least one active announcement. */
-export default function HeaderAnnouncementBar({ items, customerName }: Props) {
+export default function HeaderAnnouncementBar({ items: publicItems, customerName }: Props) {
   const search = useSearchParams();
   const isFr = search.get("lang") === "fr";
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
+  const { user } = useUser();
+  const account = user?.id;
+  const path = usePathname();
+  const [offers, setOffers] = useState<{ account: string; items: HeaderBannerItem[] } | null>(null);
+  const items = account && offers?.account === account ? [...offers.items, ...publicItems] : publicItems;
   const total = items.length;
+
+  useEffect(() => {
+    setOffers(null);
+    setIndex(0);
+    setCopyStatus("idle");
+    if (!account) return;
+    const controller = new AbortController();
+    fetch("/api/promotions/mine", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (!controller.signal.aborted && Array.isArray(data?.items)) {
+          setOffers({ account, items: data.items });
+        }
+      })
+      .catch(() => { /* Keep public announcements available. */ });
+    return () => controller.abort();
+  }, [account, path]);
   const multiple = total > 1;
 
   useEffect(() => {
@@ -113,7 +136,9 @@ export default function HeaderAnnouncementBar({ items, customerName }: Props) {
           <div className="inline-flex min-h-10 min-w-max items-center justify-center gap-1 whitespace-nowrap px-1 text-[10px] font-semibold tracking-[0.025em] sm:text-xs">
             {item.kind === "promotion" ? (
               <>
-                <span>{isFr ? "Utilise ton code" : "Use your code"}</span>
+                <span>{item.personal
+                  ? (isFr ? "Ton code exclusif" : "Your exclusive code")
+                  : (isFr ? "Utilise ton code" : "Use your code")}</span>
                 <button
                   type="button"
                   onClick={() => void copyPromo(item.code)}

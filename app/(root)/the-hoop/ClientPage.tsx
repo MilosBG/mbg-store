@@ -209,8 +209,13 @@ const CartContent = () => {
       .filter((line) => line.productId && line.quantity > 0);
   }, [cart.cartItems]);
 
-  // A quote is only valid for the exact basket, code and delivery option.
-  const promoKey = JSON.stringify([checkoutLines, shippingOption, normalizePromoInput(promoInput)]);
+  // A quote belongs to one session, basket, code and delivery option.
+  useEffect(() => {
+    setPromoInput("");
+    setPromoQuote(null);
+    setPromoError(null);
+  }, [user?.id]);
+  const promoKey = JSON.stringify([user?.id, checkoutLines, shippingOption, normalizePromoInput(promoInput)]);
   const activePromo = promoQuote?.key === promoKey ? promoQuote : null;
   const finalTotal = Number((subtotal + shippingFee - (activePromo?.discountCents ?? 0) / 100).toFixed(2));
   const busy = isSubmitting || checkingPromo;
@@ -226,7 +231,7 @@ const CartContent = () => {
 
     // Snapshot the quote request. The basket can rehydrate or change on mobile
     // while the network request is in flight; only the matching quote is used.
-    const quoteKey = JSON.stringify([checkoutLines, shippingOption, code]);
+    const quoteKey = promoKey;
     setCheckingPromo(true);
     setPromoError(null);
     setPromoQuote(null);
@@ -541,7 +546,15 @@ const CartContent = () => {
         }
       } catch (error) {
         console.warn("[checkout] Order creation failed", error);
-        toast.error(t.orderError);
+        const reason = error instanceof Error ? error.message : "";
+        if (activePromo && /promotion|minimum order amount/i.test(reason)) {
+          setPromoQuote(null);
+          const message = promoErrorMessage(reason, 422, language);
+          setPromoError(message);
+          toast.error(message);
+        } else {
+          toast.error(t.orderError);
+        }
         submitLock.current = false;
         setIsSubmitting(false);
       }
@@ -555,6 +568,7 @@ const CartContent = () => {
       formData,
       marketingOptIn,
       activePromo,
+      language,
       checkingPromo,
       localized,
       t,

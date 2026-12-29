@@ -49,8 +49,8 @@ export function promoErrorMessage(
   }
   if (message.includes("unknown promotional code") || message.includes("invalid promotion code")) {
     return fr
-      ? "Ce code promotionnel n’est pas reconnu."
-      : "This promotional code was not recognised.";
+      ? "Vérifie le code. Pour une offre personnelle, connecte-toi au compte destinataire."
+      : "Check the code. For a personal offer, sign in with the account it was issued to.";
   }
   if (message.includes("variant is unavailable") || message.includes("product not available")) {
     return fr

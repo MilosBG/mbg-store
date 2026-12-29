@@ -1,3 +1,4 @@
+import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -8,8 +9,12 @@ export async function POST(request: NextRequest) {
   const input = await request.json().catch(()=>null);
   if (!input || !Array.isArray(input.lines) || input.lines.length>50) return NextResponse.json({error:"Invalid cart."},{status:400});
   try {
+    const { userId } = await auth();
     const r = await fetch(`${base}/storefront/promotions/quote`,{
-      method:"POST",cache:"no-store",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},
+      method:"POST",cache:"no-store",headers:{
+        "Content-Type":"application/json", Authorization:`Bearer ${token}`,
+        ...(userId ? { "x-mbg-shopper": userId } : {}),
+      },
       body:JSON.stringify({lines:input.lines,code:input.code,shippingOption:input.shippingOption}),
       signal:AbortSignal.timeout(10000),
     });

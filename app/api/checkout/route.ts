@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { persistCheckoutOrder } from "@/lib/ordersSync";
 
 function resolveAdminBase() {
@@ -36,6 +37,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
   }
 
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+  }
+  const { userId } = await auth();
+  // Ignore identity claims in JSON, including for the legacy order sync.
+  const input = payload as Record<string, unknown>;
+  const customer = input.customer && typeof input.customer === "object" ? input.customer : {};
+  payload = { ...input, customer: { ...customer, clerkId: userId ?? "" } };
+
   const candidateEndpoints = buildAdminCheckoutEndpoints(ADMIN_API_BASE);
   let lastError: { status: number; message: string } | null = null;
 
@@ -46,6 +56,7 @@ export async function POST(req: NextRequest) {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${ADMIN_SERVICE_TOKEN}`,
+          ...(userId ? { "x-mbg-shopper": userId } : {}),
           "X-Storefront-Service-Token": ADMIN_SERVICE_TOKEN,
         },
         body: JSON.stringify(payload),

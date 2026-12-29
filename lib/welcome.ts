@@ -1,4 +1,5 @@
 import "server-only";
+import { publicOffers } from "./promotionAudience";
 import { getAdminDb } from "@/lib/adminDb";
 import { welcomeValues, type WelcomeValues } from "./welcome-settings";
 
@@ -15,7 +16,19 @@ export async function getWelcomeSettings(): Promise<WelcomePublic | null> {
       typeof date === "string" ? Date.parse(date) : NaN;
     const revision = Number.isFinite(time) ? new Date(time).toISOString()
       : data ? "v1" : "social-defaults-v1";
-    return { ...welcomeValues(data), revision };
+    const settings = welcomeValues(data);
+    // This shared popup never distributes a private offer.
+    if (settings.promoCode) {
+      const offer = await db.collection("promotions").findOne(
+        { code: settings.promoCode, ...publicOffers() }, { projection: { _id: 1 } },
+      );
+      if (!offer) {
+        settings.promoCode = "";
+        settings.promoEn = "";
+        settings.promoFr = "";
+      }
+    }
+    return { ...settings, revision };
   } catch (error) {
     console.error("[welcome] Unable to load welcome settings.", error);
     return null;

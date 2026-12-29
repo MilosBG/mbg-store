@@ -1,11 +1,13 @@
 import "server-only";
 import { unstable_noStore as noStore } from "next/cache";
 
+import { publicOffers } from "./promotionAudience";
 import { getAdminDb } from "@/lib/adminDb";
 
 export type HeaderBannerItem =
   | {
       kind: "promotion";
+      personal?: boolean;
       id: string;
       code: string;
       minSubtotalCents: number;
@@ -21,6 +23,9 @@ type PromotionBannerRecord = Record<string, unknown> & {
   code?: unknown;
   active?: unknown;
   showInHeader?: unknown;
+  showToRecipient?: unknown;
+  recipientClerkId?: string | null;
+  audience?: string;
   startsAt?: Date | string | null;
   expiresAt?: Date | string | null;
   maxUses?: number;
@@ -44,7 +49,7 @@ type SettingsRecord = Record<string, unknown> & {
 const CODE_FORMAT = /^[A-Z0-9][A-Z0-9_-]{2,23}$/;
 
 function isEligiblePromotion(promo: PromotionBannerRecord, now: number): boolean {
-  if (promo.active !== true || promo.showInHeader !== true) return false;
+  if (promo.active !== true) return false;
   if (typeof promo.code !== "string" || !CODE_FORMAT.test(promo.code)) return false;
   const starts = promo.startsAt ? new Date(promo.startsAt).getTime() : null;
   const expires = promo.expiresAt ? new Date(promo.expiresAt).getTime() : null;
@@ -66,7 +71,7 @@ export async function getHeaderAnnouncements(): Promise<HeaderBannerItem[]> {
     const db = await getAdminDb();
     const [promotions, settings] = await Promise.all([
       db.collection<PromotionBannerRecord>("promotions")
-        .find({ active: true, showInHeader: true })
+        .find({ active: true, showInHeader: true, ...publicOffers() })
         .sort({ createdAt: -1 })
         .limit(30)
         .toArray(),
@@ -104,6 +109,28 @@ export async function getHeaderAnnouncements(): Promise<HeaderBannerItem[]> {
   } catch (error) {
     // Marketing must never break checkout or storefront availability.
     console.error("[header-announcements] Unable to load announcement banner.", error);
+    return [];
+  }
+}
+
+// Kept out of public layout props. Only the authenticated, uncached endpoint calls this.
+export async function getPersonalAnnouncements(userId: string): Promise<HeaderBannerItem[]> {
+  noStore();
+  if (!userId) return [];
+  try {
+    const db = await getAdminDb();
+    const now = Date.now();
+    const records = await db.collection<PromotionBannerRecord>("promotions")
+      .find({ active: true, audience: "customer", recipientClerkId: userId, showToRecipient: true })
+      .sort({ createdAt: -1 }).toArray();
+    return records.filter((row) => isEligiblePromotion(row, now)).map((row) => ({
+      kind: "promotion" as const,
+      personal: true,
+      id: `personal-${row.code}`,
+      code: String(row.code),
+      minSubtotalCents: Number(row.minSubtotalCents) || 0,
+    }));
+  } catch {
     return [];
   }
 }
