@@ -1,6 +1,6 @@
 .dialog {
   --pad: clamp(18px, 5vw, 35px);
-  --green: #00821a;
+  --green: #000000;
   --limit: calc(100dvh - 32px);
   position: fixed;
   inset: 0;
