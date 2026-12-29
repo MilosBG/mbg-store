@@ -97,6 +97,9 @@ function Welcome({ config, lang }: { config: WelcomePublic; lang: Language }) {
   const fr = lang === "fr";
   const title = (fr ? config.titleFr : config.titleEn) || config.titleEn ||
     (fr ? defaults.titleFr : defaults.titleEn);
+  // Match both the old all-caps settings and the current bilingual defaults.
+  const greeting = /^(welcome\s+to|bienvenue\s+chez)\s+milos\s+bg(?:\s*®)?([.!…]?)$/i.exec(title.trim());
+  const frenchGreeting = greeting?.[1].toLowerCase().startsWith("bienvenue");
   const message = (fr && config.messageFr) || config.messageEn;
   const offer = (fr && config.promoFr) || config.promoEn;
   const cta = (fr && config.ctaLabelFr) || config.ctaLabelEn ||
@@ -132,7 +135,18 @@ function Welcome({ config, lang }: { config: WelcomePublic; lang: Language }) {
               <Image src={GrindUntilAchieve} width={22} height={22} alt="" />
               <span>Grind Until Achieve</span>
             </div>
-            <h2 id="mbg-welcome-title" className={styles.title}>{title}</h2>
+            <h2 id="mbg-welcome-title" className={styles.title}>
+              {greeting ? (
+                <>
+                  <span className={styles.greeting} lang={frenchGreeting ? "fr" : "en"}>
+                    {frenchGreeting ? "BIENVENUE CHEZ" : "WELCOME TO"}
+                  </span>{" "}
+                  <span className={styles.brand}>
+                    Milos BG<sup className="text-xs">®</sup>{greeting[2]}
+                  </span>
+                </>
+              ) : title}
+            </h2>
             {message && <p id="mbg-welcome-body" className={styles.message}>{message}</p>}
           </div>
           <div className={styles.body}>

@@ -1,6 +1,6 @@
 .dialog {
   --pad: clamp(18px, 5vw, 35px);
-  --green: #000000;
+  --green: #00821a;
   --limit: calc(100dvh - 32px);
   position: fixed;
   inset: 0;
@@ -126,6 +126,74 @@
   overflow-wrap: anywhere;
   color: white;
   text-shadow: 0 2px 18px #0008;
+}
+/* A full turn and five colour stops return to the exact starting frame. */
+@property --mbg-welcome-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 95deg;
+}
+@property --mbg-welcome-offset {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+.greeting {
+  display: block;
+  white-space: nowrap;
+  font-size: min(1em, 7.6vw);
+}
+.greeting[lang="fr"] { font-size: min(.815em, 6.05vw); }
+.brand {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+  text-transform: none;
+  font-size: min(1.2em, 9.2vw);
+  letter-spacing: -.025em;
+  line-height: 1;
+  color: #fff;
+}
+.brand sup {
+  position: static;
+  margin-inline-start: .12em;
+  vertical-align: .9em;
+  font-size: .42em;
+  font-weight: 500;
+  line-height: 0;
+  letter-spacing: normal;
+  color: #fff;
+  -webkit-text-stroke: 0;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .brand {
+      text-shadow: none;
+      background-image: repeating-linear-gradient(
+        var(--mbg-welcome-angle, 95deg),
+        #000000 var(--mbg-welcome-offset, 50%),
+        #404040 calc(var(--mbg-welcome-offset, 50%) + 72%),
+        #BFBFBF calc(var(--mbg-welcome-offset, 50%) + 144%),
+        #00821A calc(var(--mbg-welcome-offset, 50%) + 216%),
+        #FFFFFF calc(var(--mbg-welcome-offset, 50%) + 288%),
+        #000000 calc(var(--mbg-welcome-offset, 50%) + 360%)
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: max(.75px, .019em) rgb(255 255 255 / 75%);
+      filter: drop-shadow(0 1px 5px #0008);
+      animation: welcome-brand 9s linear infinite;
+    }
+    @keyframes welcome-brand {
+      0%   { --mbg-welcome-offset: 50%;   --mbg-welcome-angle: 95deg;  -webkit-text-stroke-color: #ffffffe0; }
+      20%  { --mbg-welcome-offset: -22%;  --mbg-welcome-angle: 150deg; -webkit-text-stroke-color: #ffffffb8; }
+      40%  { --mbg-welcome-offset: -94%;  --mbg-welcome-angle: 225deg; -webkit-text-stroke-color: #ffffff4d; }
+      60%  { --mbg-welcome-offset: -166%; --mbg-welcome-angle: 305deg; -webkit-text-stroke-color: #ffffff80; }
+      80%  { --mbg-welcome-offset: -238%; --mbg-welcome-angle: 385deg; -webkit-text-stroke-color: #ffffff38; }
+      100% { --mbg-welcome-offset: -310%; --mbg-welcome-angle: 455deg; -webkit-text-stroke-color: #ffffffe0; }
+    }
+  }
 }
 .dialog .message {
   margin-top: 14px;
