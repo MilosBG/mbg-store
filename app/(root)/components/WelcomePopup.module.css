@@ -160,7 +160,7 @@
   top: calc(6px - 65%);
   margin-inline-start: 2px;
   vertical-align: baseline;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 300;
   line-height: 0;
   letter-spacing: normal;
@@ -297,6 +297,38 @@
   overflow-wrap: anywhere;
 }
 .cta span { padding-inline: 8px; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .dialog .cta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .cta::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: -50% auto -50% 0;
+    width: 44%;
+    background: linear-gradient(90deg,
+      transparent 4%, #ffffff12 26%, #ffffff45 45%,
+      #ffffff85 49%, #ffffff33 52%, #ffffff08 67%,
+      #ffffff26 71%, transparent 92%);
+    transform: translateX(-150%) skewX(-23deg);
+    animation: outfit-shine 4.5s .45s infinite;
+  }
+  @keyframes outfit-shine {
+    0% { transform: translateX(-150%) skewX(-23deg); animation-timing-function: ease-in-out; }
+    32%, 100% { transform: translateX(280%) skewX(-23deg); }
+  }
+  @media (hover: hover) {
+    .cta:hover::before {
+      background: linear-gradient(90deg,
+        transparent 5%, #00821a1a 33%, #00821a35 43%,
+        #fff 49%, #00821a20 60%, transparent 90%);
+    }
+  }
+}
 .dialog .skip {
   display: block;
   background: transparent;
